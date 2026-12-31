@@ -16,6 +16,11 @@ const filterOptions: Array<{ label: string; value: 'All' | ResourceItem['categor
 		value: 'Selenium WebDriver',
 		count: getCategoryCount('Selenium WebDriver'),
 	},
+	{
+		label: 'Playwright',
+		value: 'Playwright',
+		count: getCategoryCount('Playwright'),
+	},
 	{ label: 'Java', value: 'Java', count: getCategoryCount('Java') },
 	{ label: 'API Testing', value: 'API Testing', count: getCategoryCount('API Testing') },
 	{ label: 'Manual Testing', value: 'Manual Testing', count: getCategoryCount('Manual Testing') },
@@ -30,6 +35,8 @@ function getTone(category: ResourceItem['category']): string {
 	switch (category) {
 		case 'Selenium WebDriver':
 			return 'selenium';
+		case 'Playwright':
+			return 'playwright';
 		case 'Java':
 			return 'java';
 		case 'API Testing':

@@ -2,7 +2,7 @@ import resourcesData from '../data/resources.json';
 
 export interface ResourceItem {
 	title: string;
-	category: 'Selenium WebDriver' | 'Java' | 'API Testing' | 'Manual Testing';
+	category: 'Selenium WebDriver' | 'Playwright' | 'Java' | 'API Testing' | 'Manual Testing';
 	url: string;
 	sourceType: 'local' | 'google-drive' | 'google-doc';
 }
@@ -15,6 +15,12 @@ export const RESOURCE_CATEGORIES = [
 		slug: '/selenium-webdriver-imp-notes/',
 		shortDesc: 'WebDriver architecture, locators, waits, TestNG, Grid, and Playwright migration sheets.',
 		tone: 'selenium' as const,
+	},
+	{
+		name: 'Playwright' as const,
+		slug: '/playwright-imp-notes/',
+		shortDesc: 'Playwright CLI cheat sheets, MCP setup guides, interview playbooks, and migration notes.',
+		tone: 'playwright' as const,
 	},
 	{
 		name: 'Java' as const,

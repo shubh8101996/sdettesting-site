@@ -6,6 +6,7 @@ const STATIC_ROUTES = [
 	{ path: '/blog/', priority: '0.9' },
 	{ path: '/notes/', priority: '0.9' },
 	{ path: '/selenium-webdriver-imp-notes/', priority: '0.8' },
+	{ path: '/playwright-imp-notes/', priority: '0.8' },
 	{ path: '/java-testing-imp-notes/', priority: '0.8' },
 	{ path: '/api-testing-imp-notes/', priority: '0.8' },
 	{ path: '/manual-testing-imp-notes/', priority: '0.8' },

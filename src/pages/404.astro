@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { ALL_RESOURCES } from '../utils/content';
 ---
 
 <BaseLayout
@@ -17,7 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 				our study notes, automation articles, or practice playground.
 			</p>
 			<div class="error-actions">
-				<a href="/notes/" class="btn btn-primary">Browse 50 Free Notes</a>
+				<a href="/notes/" class="btn btn-primary">Browse {ALL_RESOURCES.length} Free Notes</a>
 				<a href="/blog/" class="btn btn-secondary">Read Automation Blog</a>
 				<a href="/practice/" class="btn btn-secondary">Open Practice Sandbox</a>
 				<a href="/" class="btn btn-secondary">Return Home</a>

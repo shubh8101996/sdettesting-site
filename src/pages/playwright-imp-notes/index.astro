@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotesHub from '../../components/NotesHub.astro';
+import { getCategoryCount } from '../../utils/content';
+
+const count = getCategoryCount('Playwright');
+---
+
+<BaseLayout
+	title="Playwright IMP Notes | Free SDET Test Automation Resources"
+	description={`Access ${count} free Playwright study PDFs, CLI cheat sheets, MCP setup guides, Selenium-to-Playwright migration notes, and SDET interview Q&As.`}
+	canonicalPath="/playwright-imp-notes/"
+>
+	<NotesHub
+		heading="Playwright IMP Notes"
+		intro={`Curated Playwright study PDFs, CLI cheat sheets, MCP setup guides, and SDET interview playbooks (${count} resources).`}
+		initialCategory="Playwright"
+	/>
+</BaseLayout>

@@ -16,7 +16,7 @@ const posts = (await getCollection('blog')).sort(
 
 <BaseLayout
 	title="SDET Testing — Selenium, Java, Playwright Guides & Free QA Notes"
-	description="Practical Selenium WebDriver, Java, TestNG, Playwright, and API testing guides alongside 50 free downloadable SDET notes and an interactive DOM practice sandbox."
+	description={`Practical Selenium WebDriver, Java, TestNG, Playwright, and API testing guides alongside ${ALL_RESOURCES.length} free downloadable SDET notes and an interactive DOM practice sandbox.`}
 	canonicalPath="/"
 >
 	<section class="hero">
@@ -24,11 +24,14 @@ const posts = (await getCollection('blog')).sort(
 			<div class="hero-copy">
 				<h1>Practical Automation Guides &amp; Free SDET Study Notes</h1>
 				<p class="hero-lead">
-					Solve real Selenium WebDriver, Java, TestNG, and REST API challenges with clean code
-					examples, 50 curated study resources, and an interactive QA practice sandbox.
+					Solve real Selenium WebDriver, Playwright, Java, TestNG, and REST API challenges with
+					clean code examples, {ALL_RESOURCES.length} curated study resources, and an interactive QA
+					practice sandbox.
 				</p>
 				<div class="hero-actions">
-					<a href="/notes/" class="btn btn-primary">Explore 50 Free Notes</a>
+					<a href="/notes/" class="btn btn-primary">
+						Explore {ALL_RESOURCES.length} Free Notes
+					</a>
 					<a href="/blog/" class="btn btn-secondary">Read Automation Guides</a>
 					<a href="/practice/" class="btn btn-secondary">Open Practice Sandbox</a>
 				</div>
@@ -53,6 +56,9 @@ const posts = (await getCollection('blog')).sort(
 				<ul class="quick-links">
 					<li>
 						<a href="/selenium-webdriver-imp-notes/">Selenium WebDriver Notes &amp; Cheat Sheets</a>
+					</li>
+					<li>
+						<a href="/playwright-imp-notes/">Playwright CLI, MCP &amp; Interview Guides</a>
 					</li>
 					<li>
 						<a href="/java-testing-imp-notes/">Core Java &amp; Collections PDFs</a>
@@ -300,7 +306,7 @@ const posts = (await getCollection('blog')).sort(
 
 	.category-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 1rem;
 	}
 
@@ -454,18 +460,43 @@ const posts = (await getCollection('blog')).sort(
 		font-size: 0.92rem;
 	}
 
+	@media (max-width: 1080px) {
+		.category-grid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+		.cat-card:nth-child(-n + 3) {
+			grid-column: span 2;
+		}
+		.cat-card:nth-child(n + 4) {
+			grid-column: span 3;
+		}
+	}
+
 	@media (max-width: 960px) {
 		.hero-grid {
 			grid-template-columns: 1fr;
 		}
+	}
+
+	@media (max-width: 720px) {
 		.category-grid {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.cat-card:nth-child(-n + 3),
+		.cat-card:nth-child(n + 4) {
+			grid-column: auto;
+		}
+		.cat-card:last-child {
+			grid-column: 1 / -1;
 		}
 	}
 
-	@media (max-width: 560px) {
+	@media (max-width: 520px) {
 		.category-grid {
 			grid-template-columns: 1fr;
+		}
+		.cat-card:last-child {
+			grid-column: auto;
 		}
 		.stats-grid {
 			grid-template-columns: 1fr;

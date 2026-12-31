@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, getReadingTimeMinutes } from '../utils/content';
+import { ALL_RESOURCES, formatDate, getReadingTimeMinutes } from '../utils/content';
 
 export async function getStaticPaths() {
 	const posts = (await getCollection('blog')).sort(
@@ -112,13 +112,13 @@ const readTime = getReadingTimeMinutes(post.body);
 				<div>
 					<h2 id="free-notes-cta-heading">Need Quick Revision Sheets?</h2>
 					<p>
-						Download 50 free Selenium WebDriver, Core Java, REST API, and Manual Testing study PDFs
-						and interview Q&amp;As.
+						Download {ALL_RESOURCES.length} free Selenium WebDriver, Playwright, Core Java, REST
+						API, and Manual Testing study PDFs and interview Q&amp;As.
 					</p>
 				</div>
 				<div class="notes-cta-actions">
 					<a href="/selenium-webdriver-imp-notes/" class="btn btn-primary">Selenium Notes</a>
-					<a href="/notes/" class="btn btn-secondary">All 50 Resources</a>
+					<a href="/notes/" class="btn btn-secondary">All {ALL_RESOURCES.length} Resources</a>
 				</div>
 			</aside>
 

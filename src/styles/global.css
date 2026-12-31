@@ -22,6 +22,10 @@
 	--cat-selenium-fg: #1d4ed8;
 	--cat-selenium-bd: #93c5fd;
 
+	--cat-playwright-bg: #f5f3ff;
+	--cat-playwright-fg: #5b21b6;
+	--cat-playwright-bd: #a78bfa;
+
 	--cat-java-bg: #fef3c7;
 	--cat-java-fg: #92400e;
 	--cat-java-bd: #f59e0b;
@@ -64,6 +68,10 @@
 	--cat-selenium-bg: #172554;
 	--cat-selenium-fg: #93c5fd;
 	--cat-selenium-bd: #2563eb;
+
+	--cat-playwright-bg: #2e1065;
+	--cat-playwright-fg: #ddd6fe;
+	--cat-playwright-bd: #7c3aed;
 
 	--cat-java-bg: #451a03;
 	--cat-java-fg: #fde68a;
@@ -262,6 +270,12 @@ a:hover {
 	background: var(--cat-selenium-bg);
 	color: var(--cat-selenium-fg);
 	border-color: var(--cat-selenium-bd);
+}
+
+.badge[data-tone='playwright'] {
+	background: var(--cat-playwright-bg);
+	color: var(--cat-playwright-fg);
+	border-color: var(--cat-playwright-bd);
 }
 
 .badge[data-tone='java'] {
