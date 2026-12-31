@@ -1,0 +1,7 @@
+{
+  "name": "sdettesting-site",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist"
+  }
+}
