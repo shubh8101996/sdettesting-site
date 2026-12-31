@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotesHub from '../../components/NotesHub.astro';
+import { getCategoryCount } from '../../utils/content';
+
+const count = getCategoryCount('Selenium WebDriver');
+---
+
+<BaseLayout
+	title="Selenium WebDriver IMP Notes | Free SDET Test Automation Resources"
+	description={`Access ${count} free Selenium WebDriver study PDFs, XPath cheat sheets, TestNG framework notes, Playwright migration guides, and SDET interview Q&As.`}
+	canonicalPath="/selenium-webdriver-imp-notes/"
+>
+	<NotesHub
+		heading="Selenium WebDriver IMP Notes"
+		intro={`Curated Selenium WebDriver study PDFs, waits & XPath cheat sheets, Grid guides, and interview Q&As (${count} resources).`}
+		initialCategory="Selenium WebDriver"
+	/>
+</BaseLayout>

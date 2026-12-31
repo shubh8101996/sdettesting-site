@@ -1,0 +1,115 @@
+<footer class="site-footer">
+	<div class="container footer-grid">
+		<div class="footer-brand">
+			<p class="footer-title">SDET Testing</p>
+			<p class="footer-copy">
+				Practical Selenium, Java, Playwright, and API test automation guides plus free downloadable
+				interview notes and an interactive DOM practice sandbox.
+			</p>
+		</div>
+
+		<div class="footer-col">
+			<h2 class="footer-heading">Explore</h2>
+			<ul class="footer-links">
+				<li><a href="/">Home</a></li>
+				<li><a href="/blog/">All Articles</a></li>
+				<li><a href="/notes/">All Notes &amp; PDFs</a></li>
+				<li><a href="/practice/">Practice Playground</a></li>
+			</ul>
+		</div>
+
+		<div class="footer-col">
+			<h2 class="footer-heading">Notes Topics</h2>
+			<ul class="footer-links">
+				<li><a href="/selenium-webdriver-imp-notes/">Selenium WebDriver Notes</a></li>
+				<li><a href="/java-testing-imp-notes/">Java Testing Notes</a></li>
+				<li><a href="/api-testing-imp-notes/">REST API Testing Notes</a></li>
+				<li><a href="/manual-testing-imp-notes/">Manual Testing Notes</a></li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="container footer-bottom">
+		<p>&copy; {new Date().getFullYear()} sdettesting.com. Free SDET &amp; QA Engineering Resources.</p>
+		<p><a href="/sitemap.xml">Sitemap</a></p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		margin-top: 4rem;
+		border-top: 1px solid var(--border);
+		background-color: var(--surface);
+		padding-block: 2.75rem 1.75rem;
+	}
+
+	.footer-grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1fr;
+		gap: 2rem;
+	}
+
+	.footer-title {
+		margin: 0 0 0.5rem;
+		font-weight: 700;
+		font-size: 1.05rem;
+		color: var(--text);
+	}
+
+	.footer-copy {
+		margin: 0;
+		max-width: 42ch;
+		font-size: 0.92rem;
+		color: var(--text-muted);
+	}
+
+	.footer-heading {
+		margin: 0 0 0.65rem;
+		font-size: 0.92rem;
+		font-weight: 700;
+		color: var(--text);
+	}
+
+	.footer-links {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		font-size: 0.9rem;
+	}
+
+	.footer-links a {
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+
+	.footer-links a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+
+	.footer-bottom {
+		margin-top: 2rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.85rem;
+		color: var(--text-muted);
+	}
+
+	.footer-bottom p {
+		margin: 0;
+	}
+
+	@media (max-width: 720px) {
+		.footer-grid {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+	}
+</style>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotesHub from '../../components/NotesHub.astro';
+import { getCategoryCount } from '../../utils/content';
+
+const count = getCategoryCount('Java');
+---
+
+<BaseLayout
+	title="Java Testing IMP Notes | Free SDET Test Automation Resources"
+	description={`Direct PDF downloads for ${count} Core Java study notes: OOP, Collections, Strings, Java coding programs, and Java interview questions for SDETs.`}
+	canonicalPath="/java-testing-imp-notes/"
+>
+	<NotesHub
+		heading="Java Testing IMP Notes"
+		intro={`Direct local PDF downloads for Core Java automation essentials—OOP concepts, Collections, Strings, and interview Q&As (${count} resources).`}
+		initialCategory="Java"
+	/>
+</BaseLayout>

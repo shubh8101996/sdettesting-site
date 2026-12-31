@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotesHub from '../../components/NotesHub.astro';
+import { ALL_RESOURCES } from '../../utils/content';
+---
+
+<BaseLayout
+	title="SDET QA Notes & Free Study PDFs | SDET Testing"
+	description={`Search and download ${ALL_RESOURCES.length} free SDET study notes, cheat sheets, and interview Q&As covering Selenium WebDriver, Core Java, REST API Testing, and Manual Testing.`}
+	canonicalPath="/notes/"
+>
+	<NotesHub
+		heading="SDET QA Notes & Resource Hub"
+		intro={`Search and filter all ${ALL_RESOURCES.length} free study PDFs, interview Q&As, and cheat sheets across Selenium WebDriver, Java, API Testing, and Manual Testing.`}
+		initialCategory="All"
+	/>
+</BaseLayout>

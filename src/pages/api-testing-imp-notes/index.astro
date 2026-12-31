@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotesHub from '../../components/NotesHub.astro';
+import { getCategoryCount } from '../../utils/content';
+
+const count = getCategoryCount('API Testing');
+---
+
+<BaseLayout
+	title="Rest API Testing IMP Notes | Free SDET Test Automation Resources"
+	description={`Download ${count} REST API & Postman study resources: HTTP status codes, PUT vs PATCH, REST Assured automation notes, and API interview questions.`}
+	canonicalPath="/api-testing-imp-notes/"
+>
+	<NotesHub
+		heading="REST API Testing IMP Notes"
+		intro={`Free REST API, Postman, HTTP status code, and REST Assured automation study notes and interview Q&As (${count} resources).`}
+		initialCategory="API Testing"
+	/>
+</BaseLayout>

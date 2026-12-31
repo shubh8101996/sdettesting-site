@@ -1,0 +1,349 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getReadingTimeMinutes } from '../../utils/content';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const allFilters = [
+	'All',
+	...Array.from(new Set(posts.flatMap((post) => [post.data.category, ...post.data.tags]))),
+];
+---
+
+<BaseLayout
+	title="Automation Testing Blog | SDET Testing"
+	description="Browse Selenium WebDriver, Java, TestNG, JUnit, and automation testing tutorials with clean code examples and practical troubleshooting guides."
+	canonicalPath="/blog/"
+>
+	<section class="page-header">
+		<div class="container">
+			<h1>Automation Testing Guides</h1>
+			<p class="page-lead">
+				In-depth tutorials on Selenium WebDriver, Java, TestNG, DOM operations, and reliable test
+				engineering.
+			</p>
+		</div>
+	</section>
+
+	<section class="container blog-section">
+		<div class="controls card">
+			<div class="search-field">
+				<label for="blog-search" class="field-label">Search articles</label>
+				<input
+					id="blog-search"
+					type="search"
+					class="input"
+					placeholder="Search by topic, exception, TestNG, XPath..."
+					autocomplete="off"
+				/>
+			</div>
+
+			<div class="filter-group">
+				<span class="field-label" id="blog-filter-label">Filter by category or tag</span>
+				<div class="pill-list" role="group" aria-labelledby="blog-filter-label">
+					{
+						allFilters.map((filterName) => (
+							<button
+								type="button"
+								class="filter-pill"
+								data-filter={filterName}
+								aria-pressed={filterName === 'All' ? 'true' : 'false'}
+							>
+								{filterName}
+							</button>
+						))
+					}
+				</div>
+			</div>
+
+			<p id="blog-result-count" class="result-count" aria-live="polite">
+				Showing {posts.length} of {posts.length} articles
+			</p>
+		</div>
+
+		<div id="blog-grid" class="blog-grid">
+			{
+				posts.map((post) => {
+					const readTime = getReadingTimeMinutes(post.body);
+					const tokens = [post.data.category, ...post.data.tags];
+					return (
+						<article
+							class="blog-card card"
+							data-title={post.data.title.toLowerCase()}
+							data-desc={post.data.description.toLowerCase()}
+							data-tokens={tokens.join('|').toLowerCase()}
+						>
+							<div class="card-meta">
+								<span class="badge" data-tone="selenium">
+									{post.data.category}
+								</span>
+								<span class="meta-text mono">
+									<time datetime={post.data.pubDate.toISOString()}>
+										{formatDate(post.data.pubDate)}
+									</time>
+									{' · '}
+									{readTime} min read
+								</span>
+							</div>
+							<h2 class="card-title">
+								<a href={`/${post.data.slug}/`}>{post.data.title}</a>
+							</h2>
+							<p class="card-desc">{post.data.description}</p>
+							<ul class="tag-row" aria-label="Article tags">
+								{post.data.tags.map((tag) => (
+									<li class="tag-chip">{tag}</li>
+								))}
+							</ul>
+						</article>
+					);
+				})
+			}
+		</div>
+
+		<div id="blog-empty" class="empty-state card" hidden>
+			<h2>No matching articles found</h2>
+			<p>Try clearing the search query or switching back to all topics.</p>
+			<button type="button" id="blog-reset-btn" class="btn btn-secondary">
+				Reset filters
+			</button>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-header {
+		padding-block: 2.5rem 2rem;
+		border-bottom: 1px solid var(--border);
+		background-color: var(--surface);
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.75rem, 3vw, 2.3rem);
+		letter-spacing: -0.02em;
+	}
+
+	.page-lead {
+		margin: 0;
+		color: var(--text-muted);
+		max-width: 62ch;
+	}
+
+	.blog-section {
+		padding-top: 2rem;
+	}
+
+	.controls {
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.field-label {
+		display: block;
+		font-size: 0.88rem;
+		font-weight: 700;
+		margin-bottom: 0.45rem;
+		color: var(--text);
+	}
+
+	.pill-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.filter-pill {
+		appearance: none;
+		padding: 0.38rem 0.78rem;
+		border-radius: 7px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		font-family: inherit;
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.filter-pill:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+	}
+
+	.filter-pill[aria-pressed='true'] {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.result-count {
+		margin: 0;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.blog-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		gap: 1.15rem;
+	}
+
+	.blog-card {
+		padding: 1.35rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+
+	.blog-card[hidden] {
+		display: none;
+	}
+
+	.card-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.meta-text {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	.card-title {
+		margin: 0;
+		font-size: 1.15rem;
+		line-height: 1.35;
+	}
+
+	.card-title a {
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.card-title a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+
+	.card-desc {
+		margin: 0;
+		font-size: 0.94rem;
+		color: var(--text-muted);
+		flex: 1;
+	}
+
+	.tag-row {
+		list-style: none;
+		margin: 0.2rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.tag-chip {
+		font-size: 0.78rem;
+		font-weight: 600;
+		padding: 0.18rem 0.55rem;
+		border-radius: 5px;
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		color: var(--text-muted);
+	}
+
+	.empty-state {
+		padding: 2.5rem 1.5rem;
+		text-align: center;
+	}
+
+	.empty-state h2 {
+		margin: 0 0 0.4rem;
+		font-size: 1.2rem;
+	}
+
+	.empty-state p {
+		margin: 0 0 1rem;
+		color: var(--text-muted);
+	}
+</style>
+
+<script>
+	const searchInput = document.getElementById('blog-search') as HTMLInputElement | null;
+	const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-pill'));
+	const cards = Array.from(document.querySelectorAll<HTMLElement>('.blog-card'));
+	const countEl = document.getElementById('blog-result-count');
+	const emptyEl = document.getElementById('blog-empty');
+	const resetBtn = document.getElementById('blog-reset-btn');
+
+	let activeFilter = 'All';
+
+	const params = new URLSearchParams(window.location.search);
+	const initialTag = params.get('tag');
+	if (initialTag) {
+		const matched = filterBtns.find(
+			(btn) => (btn.dataset.filter || '').toLowerCase() === initialTag.toLowerCase(),
+		);
+		if (matched) activeFilter = matched.dataset.filter || 'All';
+	}
+
+	function applyFilters() {
+		const query = (searchInput?.value || '').trim().toLowerCase();
+		let visibleCount = 0;
+
+		filterBtns.forEach((btn) => {
+			btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeFilter));
+		});
+
+		cards.forEach((card) => {
+			const title = card.dataset.title || '';
+			const desc = card.dataset.desc || '';
+			const tokens = (card.dataset.tokens || '').split('|');
+			const matchesFilter =
+				activeFilter === 'All' || tokens.includes(activeFilter.toLowerCase());
+			const matchesQuery =
+				!query ||
+				title.includes(query) ||
+				desc.includes(query) ||
+				tokens.some((t) => t.includes(query));
+
+			const show = matchesFilter && matchesQuery;
+			card.hidden = !show;
+			if (show) visibleCount++;
+		});
+
+		if (countEl) {
+			countEl.textContent = `Showing ${visibleCount} of ${cards.length} articles`;
+		}
+		if (emptyEl) {
+			emptyEl.hidden = visibleCount > 0;
+		}
+	}
+
+	filterBtns.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			activeFilter = btn.dataset.filter || 'All';
+			applyFilters();
+		});
+	});
+
+	searchInput?.addEventListener('input', applyFilters);
+
+	resetBtn?.addEventListener('click', () => {
+		activeFilter = 'All';
+		if (searchInput) searchInput.value = '';
+		applyFilters();
+		searchInput?.focus();
+	});
+
+	applyFilters();
+</script>

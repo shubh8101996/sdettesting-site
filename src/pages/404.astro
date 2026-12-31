@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title="Page Not Found (404) | SDET Testing"
+	description="The page you requested could not be found on sdettesting.com. Browse our free SDET notes, automation guides, or QA practice playground."
+	canonicalPath="/404"
+	noindex={true}
+>
+	<section class="container not-found">
+		<div class="not-found-card card">
+			<p class="error-code mono">404</p>
+			<h1>Page not found</h1>
+			<p class="error-copy">
+				The URL you visited doesn’t exist or may have moved. Use the links below to jump directly to
+				our study notes, automation articles, or practice playground.
+			</p>
+			<div class="error-actions">
+				<a href="/notes/" class="btn btn-primary">Browse 50 Free Notes</a>
+				<a href="/blog/" class="btn btn-secondary">Read Automation Blog</a>
+				<a href="/practice/" class="btn btn-secondary">Open Practice Sandbox</a>
+				<a href="/" class="btn btn-secondary">Return Home</a>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.not-found {
+		padding-block: 4.5rem;
+	}
+
+	.not-found-card {
+		max-width: 640px;
+		margin-inline: auto;
+		padding: 2.25rem;
+	}
+
+	.error-code {
+		margin: 0 0 0.5rem;
+		font-size: 1.1rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+
+	h1 {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.75rem, 3vw, 2.25rem);
+	}
+
+	.error-copy {
+		margin: 0 0 1.5rem;
+		color: var(--text-muted);
+	}
+
+	.error-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+</style>

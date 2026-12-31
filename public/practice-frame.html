@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>SDET Practice Iframe</title>
+	<style>
+		:root,
+		[data-theme='light'] {
+			color-scheme: light;
+			--bg: #f8fafc;
+			--surface: #ffffff;
+			--text: #0f172a;
+			--muted: #475569;
+			--border: #64748b;
+			--accent: #0f4c81;
+			--accent-fg: #ffffff;
+			--ring: #0284c7;
+		}
+		[data-theme='dark'] {
+			color-scheme: dark;
+			--bg: #0b1120;
+			--surface: #1e293b;
+			--text: #f1f5f9;
+			--muted: #cbd5e1;
+			--border: #94a3b8;
+			--accent: #38bdf8;
+			--accent-fg: #0b1120;
+			--ring: #7dd3fc;
+		}
+		body {
+			margin: 0;
+			padding: 1rem;
+			font-family: system-ui, -apple-system, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			font-size: 0.92rem;
+			line-height: 1.5;
+		}
+		.frame-wrap {
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+		label {
+			font-weight: 600;
+			display: block;
+			margin-bottom: 0.3rem;
+		}
+		.row {
+			display: flex;
+			gap: 0.5rem;
+			flex-wrap: wrap;
+		}
+		input {
+			flex: 1;
+			min-width: 160px;
+			padding: 0.45rem 0.65rem;
+			border: 1.5px solid var(--border);
+			border-radius: 6px;
+			background: var(--surface);
+			color: var(--text);
+			font-size: 0.9rem;
+		}
+		button {
+			padding: 0.45rem 0.85rem;
+			border: 1.5px solid var(--accent);
+			border-radius: 6px;
+			background: var(--accent);
+			color: var(--accent-fg);
+			font-weight: 600;
+			cursor: pointer;
+		}
+		button:focus-visible,
+		input:focus-visible {
+			outline: 3px solid var(--ring);
+			outline-offset: 2px;
+		}
+		#iframe-status {
+			font-family: ui-monospace, monospace;
+			font-size: 0.85rem;
+			margin: 0;
+			color: var(--muted);
+		}
+	</style>
+	<script>
+		(function () {
+			try {
+				var theme = localStorage.getItem('sdet-theme');
+				if (theme === 'dark' || theme === 'light') {
+					document.documentElement.dataset.theme = theme;
+				}
+			} catch (e) {}
+		})();
+	</script>
+</head>
+<body>
+	<div class="frame-wrap">
+		<div>
+			<label for="iframe-input">Frame Input (inside iframe)</label>
+			<div class="row">
+				<input id="iframe-input" data-testid="iframe-input" type="text" placeholder="Type inside iframe..." />
+				<button id="iframe-submit" data-testid="iframe-submit" type="button">Verify Frame</button>
+			</div>
+		</div>
+		<p id="iframe-status" data-testid="iframe-status" aria-live="polite">Status: Waiting for iframe interaction.</p>
+	</div>
+	<script>
+		const input = document.getElementById('iframe-input');
+		const btn = document.getElementById('iframe-submit');
+		const status = document.getElementById('iframe-status');
+		btn.addEventListener('click', () => {
+			const val = input.value.trim();
+			status.textContent = val ? `Frame verified: "${val}"` : 'Frame verified: (empty input)';
+		});
+		window.addEventListener('message', (event) => {
+			if (event.origin === window.location.origin && event.data && event.data.type === 'theme') {
+				document.documentElement.dataset.theme = event.data.theme;
+			}
+		});
+	</script>
+</body>
+</html>

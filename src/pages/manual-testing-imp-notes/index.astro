@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NotesHub from '../../components/NotesHub.astro';
+import { getCategoryCount } from '../../utils/content';
+
+const count = getCategoryCount('Manual Testing');
+---
+
+<BaseLayout
+	title="Manual Testing IMP Notes | Free SDET Testing Resources"
+	description={`Download ${count} free Manual Testing notes, SDLC/STLC guides, regression testing questions, and QA interview cheat sheets.`}
+	canonicalPath="/manual-testing-imp-notes/"
+>
+	<NotesHub
+		heading="Manual Testing IMP Notes"
+		intro={`Essential Manual Testing fundamentals covering SDLC, STLC, regression testing, test cases, and QA interview cheat sheets (${count} resources).`}
+		initialCategory="Manual Testing"
+	/>
+</BaseLayout>

@@ -1,0 +1,439 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getReadingTimeMinutes } from '../utils/content';
+
+export async function getStaticPaths() {
+	const posts = (await getCollection('blog')).sort(
+		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+	);
+	return posts.map((post, index) => ({
+		params: { slug: post.data.slug },
+		props: {
+			post,
+			prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+			nextPost: index > 0 ? posts[index - 1] : null,
+		},
+	}));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const readTime = getReadingTimeMinutes(post.body);
+---
+
+<BaseLayout
+	title={`${post.data.title} | SDET Testing`}
+	description={post.data.description}
+	canonicalPath={`/${post.data.slug}/`}
+	ogType="article"
+	pubDate={post.data.pubDate}
+	updatedDate={post.data.updatedDate}
+>
+	<div class="container post-layout">
+		<div class="post-main">
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li><a href="/blog/">Blog</a></li>
+					<li aria-current="page">{post.data.title}</li>
+				</ol>
+			</nav>
+
+			<article>
+				<header class="article-header">
+					<div class="article-top-meta">
+						<span class="badge" data-tone="selenium">
+							{post.data.category}
+						</span>
+						<span class="meta-details mono">
+							<time datetime={post.data.pubDate.toISOString()}>
+								Published {formatDate(post.data.pubDate)}
+							</time>
+							{
+								post.data.updatedDate &&
+									post.data.updatedDate.toISOString().slice(0, 10) !==
+										post.data.pubDate.toISOString().slice(0, 10) && (
+										<>
+											{' · '}
+											<time datetime={post.data.updatedDate.toISOString()}>
+												Updated {formatDate(post.data.updatedDate)}
+											</time>
+										</>
+									)
+							}
+							{' · '}
+							{readTime} min read
+						</span>
+					</div>
+
+					<h1>{post.data.title}</h1>
+					<p class="article-summary">{post.data.description}</p>
+
+					{
+						post.data.tags.length > 0 && (
+							<ul class="article-tags" aria-label="Article tags">
+								{post.data.tags.map((tag) => (
+									<li>
+										<a href={`/blog/?tag=${encodeURIComponent(tag)}`} class="tag-link">
+											{tag}
+										</a>
+									</li>
+								))}
+							</ul>
+						)
+					}
+				</header>
+
+				{
+					tocHeadings.length > 0 && (
+						<details class="toc-mobile card">
+							<summary>Table of contents ({tocHeadings.length} sections)</summary>
+							<nav aria-label="Table of contents mobile">
+								<ul class="toc-list">
+									{tocHeadings.map((heading) => (
+										<li class:list={['toc-item', { 'toc-sub': heading.depth === 3 }]}>
+											<a href={`#${heading.slug}`}>{heading.text}</a>
+										</li>
+									))}
+								</ul>
+							</nav>
+						</details>
+					)
+				}
+
+				<div class="prose">
+					<Content />
+				</div>
+			</article>
+
+			<aside class="notes-cta card" aria-labelledby="free-notes-cta-heading">
+				<div>
+					<h2 id="free-notes-cta-heading">Need Quick Revision Sheets?</h2>
+					<p>
+						Download 50 free Selenium WebDriver, Core Java, REST API, and Manual Testing study PDFs
+						and interview Q&amp;As.
+					</p>
+				</div>
+				<div class="notes-cta-actions">
+					<a href="/selenium-webdriver-imp-notes/" class="btn btn-primary">Selenium Notes</a>
+					<a href="/notes/" class="btn btn-secondary">All 50 Resources</a>
+				</div>
+			</aside>
+
+			<nav class="post-pager" aria-label="Adjacent articles">
+				{
+					prevPost ? (
+						<a href={`/${prevPost.data.slug}/`} class="pager-card card">
+							<span class="pager-dir">Previous article</span>
+							<span class="pager-title">{prevPost.data.title}</span>
+						</a>
+					) : (
+						<div />
+					)
+				}
+				{
+					nextPost ? (
+						<a href={`/${nextPost.data.slug}/`} class="pager-card card pager-next">
+							<span class="pager-dir">Next article</span>
+							<span class="pager-title">{nextPost.data.title}</span>
+						</a>
+					) : (
+						<div />
+					)
+				}
+			</nav>
+		</div>
+
+		{
+			tocHeadings.length > 0 && (
+				<aside class="toc-sidebar" aria-label="Table of contents">
+					<div class="toc-box card">
+						<h2 class="toc-title">On this page</h2>
+						<nav aria-label="Section navigation">
+							<ul class="toc-list">
+								{tocHeadings.map((heading) => (
+									<li class:list={['toc-item', { 'toc-sub': heading.depth === 3 }]}>
+										<a href={`#${heading.slug}`}>{heading.text}</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					</div>
+				</aside>
+			)
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.post-layout {
+		padding-top: 2rem;
+		display: grid;
+		grid-template-columns: minmax(0, 72ch) minmax(230px, 280px);
+		justify-content: space-between;
+		gap: 2.5rem;
+		align-items: start;
+	}
+
+	.breadcrumb ol {
+		list-style: none;
+		margin: 0 0 1.25rem;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '/';
+		margin-left: 0.45rem;
+		color: var(--border-strong);
+	}
+
+	.breadcrumb li[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 44ch;
+	}
+
+	.article-header {
+		margin-bottom: 2rem;
+		padding-bottom: 1.5rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.article-top-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.9rem;
+	}
+
+	.meta-details {
+		font-size: 0.84rem;
+		color: var(--text-muted);
+	}
+
+	.article-header h1 {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	.article-summary {
+		margin: 0 0 1rem;
+		color: var(--text-muted);
+		font-size: 1.03rem;
+	}
+
+	.article-tags {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.tag-link {
+		display: inline-block;
+		padding: 0.22rem 0.6rem;
+		border-radius: 6px;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-decoration: none;
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		color: var(--text);
+	}
+
+	.tag-link:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.toc-mobile {
+		display: none;
+		margin-bottom: 1.5rem;
+		padding: 0.9rem 1rem;
+	}
+
+	.toc-mobile summary {
+		font-weight: 700;
+		cursor: pointer;
+		font-size: 0.95rem;
+	}
+
+	.toc-sidebar {
+		position: sticky;
+		top: 5.25rem;
+	}
+
+	.toc-box {
+		padding: 1.15rem;
+		max-height: calc(100vh - 6.5rem);
+		overflow-y: auto;
+	}
+
+	.toc-title {
+		margin: 0 0 0.75rem;
+		font-size: 0.92rem;
+		font-weight: 700;
+		color: var(--text);
+	}
+
+	.toc-list {
+		list-style: none;
+		margin: 0.5rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		font-size: 0.86rem;
+	}
+
+	.toc-item a {
+		color: var(--text-muted);
+		text-decoration: none;
+		display: block;
+		line-height: 1.35;
+	}
+
+	.toc-item a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+
+	.toc-sub {
+		padding-left: 0.85rem;
+		font-size: 0.82rem;
+	}
+
+	.notes-cta {
+		margin-top: 2.5rem;
+		padding: 1.5rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem;
+		background-color: var(--surface-alt);
+	}
+
+	.notes-cta h2 {
+		margin: 0 0 0.35rem;
+		font-size: 1.2rem;
+	}
+
+	.notes-cta p {
+		margin: 0;
+		color: var(--text-muted);
+		max-width: 46ch;
+		font-size: 0.95rem;
+	}
+
+	.notes-cta-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+
+	.post-pager {
+		margin-top: 1.75rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.pager-card {
+		padding: 1rem 1.15rem;
+		text-decoration: none;
+		color: var(--text);
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.pager-card:hover {
+		border-color: var(--accent);
+		color: var(--text);
+	}
+
+	.pager-next {
+		text-align: right;
+	}
+
+	.pager-dir {
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+
+	.pager-title {
+		font-size: 0.95rem;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	@media (max-width: 980px) {
+		.post-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.toc-sidebar {
+			display: none;
+		}
+		.toc-mobile {
+			display: block;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.post-pager {
+			grid-template-columns: 1fr;
+		}
+		.pager-next {
+			text-align: left;
+		}
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('.copy-code-btn').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			const wrapper = btn.closest('.code-block');
+			const codeEl = wrapper?.querySelector('pre code') ?? wrapper?.querySelector('pre');
+			const statusEl = wrapper?.querySelector('.copy-status');
+			const lang = wrapper?.querySelector('.code-lang')?.textContent?.toLowerCase() ?? 'code';
+			const text = codeEl?.textContent ?? '';
+			if (!text) return;
+
+			try {
+				await navigator.clipboard.writeText(text);
+				btn.textContent = 'Copied!';
+				btn.dataset.copied = 'true';
+				if (statusEl) {
+					statusEl.textContent = `Copied ${lang} code to clipboard`;
+				}
+				window.setTimeout(() => {
+					btn.textContent = 'Copy';
+					delete btn.dataset.copied;
+					if (statusEl) statusEl.textContent = '';
+				}, 2000);
+			} catch {
+				btn.textContent = 'Copy failed';
+				if (statusEl) {
+					statusEl.textContent = 'Unable to copy automatically. Select and copy manually.';
+				}
+			}
+		});
+	});
+</script>

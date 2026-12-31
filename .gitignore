@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# wordpress raw export (local only)
+wp-export/
+
+# cloudflare wrangler local cache
+.wrangler/

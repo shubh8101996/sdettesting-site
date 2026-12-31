@@ -1,0 +1,1454 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const initialRows = [
+	{ id: 101, name: 'Login with valid credentials', module: 'Auth', status: 'Pass', duration: 640 },
+	{ id: 102, name: 'Add item to cart and checkout', module: 'Checkout', status: 'Pass', duration: 1420 },
+	{ id: 103, name: 'Handle stale dynamic dropdown', module: 'Search', status: 'Fail', duration: 3120 },
+	{ id: 104, name: 'Verify PUT vs PATCH response code', module: 'API', status: 'Pass', duration: 290 },
+	{ id: 105, name: 'Retry flaky payment webhook', module: 'Checkout', status: 'Skipped', duration: 980 },
+] as const;
+---
+
+<BaseLayout
+	title="QA & SDET Automation Practice Playground | SDET Testing"
+	description="Interactive Selenium WebDriver & Playwright practice sandbox with sortable web tables, static and dynamic dropdowns, JS alerts, explicit wait loaders, modals, Shadow DOM, and iframes."
+	canonicalPath="/practice/"
+>
+	<section class="page-header">
+		<div class="container">
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Practice Playground</li>
+				</ol>
+			</nav>
+			<h1>QA Automation Practice Playground</h1>
+			<p class="page-lead">
+				Hands-on DOM sandbox for practicing Selenium WebDriver and Playwright selectors, waits,
+				alerts, Shadow DOM, and iframe handling. Every control exposes clean labels and stable{' '}
+				<code class="mono">data-testid</code> attributes.
+			</p>
+		</div>
+	</section>
+
+	<div class="container playground-stack">
+		<!-- 1. Static & Dynamic Web Table -->
+		<section
+			class="lab-card card"
+			aria-labelledby="lab-table-heading"
+			data-testid="practice-table-section"
+		>
+			<div class="lab-head">
+				<div>
+					<h2 id="lab-table-heading">1. Static &amp; Dynamic Web Table</h2>
+					<p class="lab-desc">
+						Practice XPath/CSS row extraction, column sorting, client-side filtering, and dynamic
+						row insertion.
+					</p>
+				</div>
+				<span class="lab-tag mono">data-testid="web-table"</span>
+			</div>
+
+			<div class="table-toolbar">
+				<div class="toolbar-search">
+					<label for="table-search-input" class="field-label">Filter test cases</label>
+					<input
+						id="table-search-input"
+						data-testid="table-search-input"
+						type="search"
+						class="input"
+						placeholder="Search by test name, module, or status..."
+						autocomplete="off"
+					/>
+				</div>
+				<p id="table-status" data-testid="table-status" class="status-line" aria-live="polite">
+					Showing 5 of 5 test cases
+				</p>
+			</div>
+
+			<div
+				class="table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label="Automation test suite web table"
+			>
+				<table id="web-table" data-testid="web-table">
+					<thead>
+						<tr>
+							<th scope="col" aria-sort="none">
+								<button type="button" class="sort-btn" data-sort-key="id" data-testid="sort-id-btn">
+									ID <span class="sort-ind" aria-hidden="true">↕</span>
+								</button>
+							</th>
+							<th scope="col" aria-sort="none">
+								<button
+									type="button"
+									class="sort-btn"
+									data-sort-key="name"
+									data-testid="sort-name-btn"
+								>
+									Test Case <span class="sort-ind" aria-hidden="true">↕</span>
+								</button>
+							</th>
+							<th scope="col" aria-sort="none">
+								<button
+									type="button"
+									class="sort-btn"
+									data-sort-key="module"
+									data-testid="sort-module-btn"
+								>
+									Module <span class="sort-ind" aria-hidden="true">↕</span>
+								</button>
+							</th>
+							<th scope="col" aria-sort="none">
+								<button
+									type="button"
+									class="sort-btn"
+									data-sort-key="status"
+									data-testid="sort-status-btn"
+								>
+									Status <span class="sort-ind" aria-hidden="true">↕</span>
+								</button>
+							</th>
+							<th scope="col" aria-sort="none">
+								<button
+									type="button"
+									class="sort-btn"
+									data-sort-key="duration"
+									data-testid="sort-duration-btn"
+								>
+									Duration (ms) <span class="sort-ind" aria-hidden="true">↕</span>
+								</button>
+							</th>
+							<th scope="col">Actions</th>
+						</tr>
+					</thead>
+					<tbody id="web-table-body" data-testid="web-table-body">
+						{
+							initialRows.map((row) => {
+								const statusClass =
+									row.status === 'Pass'
+										? 'status-pass'
+										: row.status === 'Fail'
+											? 'status-fail'
+											: 'status-skipped';
+								return (
+									<tr data-row-id={row.id}>
+										<td class="mono">{row.id}</td>
+										<td>{row.name}</td>
+										<td>{row.module}</td>
+										<td>
+											<span class={`status-pill ${statusClass}`}>{row.status}</span>
+										</td>
+										<td class="mono">{row.duration}</td>
+										<td>
+											<div class="row-actions">
+												<button
+													type="button"
+													class="row-action-btn"
+													data-action="toggle"
+													data-id={row.id}
+													data-testid="toggle-status-btn"
+													aria-label={`Cycle status for ${row.name}`}
+												>
+													Toggle
+												</button>
+												<button
+													type="button"
+													class="row-action-btn"
+													data-action="delete"
+													data-id={row.id}
+													data-testid="delete-row-btn"
+													aria-label={`Delete row ${row.name}`}
+												>
+													Delete
+												</button>
+											</div>
+										</td>
+									</tr>
+								);
+							})
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<form id="add-row-form" data-testid="add-row-form" class="add-row-form">
+				<h3 class="sub-heading">Add Test Case Row</h3>
+				<div class="form-grid">
+					<div>
+						<label for="new-testcase-input" class="field-label">Test Case Name</label>
+						<input
+							id="new-testcase-input"
+							data-testid="new-testcase-input"
+							type="text"
+							class="input"
+							placeholder="e.g., Verify OAuth token refresh"
+							required
+						/>
+					</div>
+					<div>
+						<label for="new-module-select" class="field-label">Module</label>
+						<select id="new-module-select" data-testid="new-module-select" class="select">
+							<option value="Auth">Auth</option>
+							<option value="Checkout">Checkout</option>
+							<option value="API">API</option>
+							<option value="Search">Search</option>
+						</select>
+					</div>
+					<div>
+						<label for="new-status-select" class="field-label">Status</label>
+						<select id="new-status-select" data-testid="new-status-select" class="select">
+							<option value="Pass">Pass</option>
+							<option value="Fail">Fail</option>
+							<option value="Skipped">Skipped</option>
+						</select>
+					</div>
+					<div>
+						<label for="new-duration-input" class="field-label">Duration (ms)</label>
+						<input
+							id="new-duration-input"
+							data-testid="new-duration-input"
+							type="number"
+							min="50"
+							max="60000"
+							value="840"
+							class="input"
+							required
+						/>
+					</div>
+				</div>
+				<div class="form-actions">
+					<button type="submit" class="btn btn-primary btn-sm" data-testid="add-row-btn">
+						Add Row
+					</button>
+				</div>
+			</form>
+		</section>
+
+		<!-- 2. Static & Dynamic Dropdowns -->
+		<section
+			class="lab-card card"
+			aria-labelledby="lab-dropdowns-heading"
+			data-testid="practice-dropdowns-section"
+		>
+			<div class="lab-head">
+				<div>
+					<h2 id="lab-dropdowns-heading">2. Static &amp; Dynamic Dropdowns</h2>
+					<p class="lab-desc">
+						Compare Selenium’s <code class="mono">Select</code> class on a native{' '}
+						<code class="mono">&lt;select&gt;</code> element against an accessible searchable ARIA
+						combobox.
+					</p>
+				</div>
+				<span class="lab-tag mono">select + combobox</span>
+			</div>
+
+			<div class="two-col-grid">
+				<div class="sub-panel">
+					<label for="static-country-select" class="field-label">
+						Static Dropdown (<code class="mono">&lt;select&gt;</code>)
+					</label>
+					<select id="static-country-select" data-testid="static-select" class="select">
+						<option value="">-- Choose target browser --</option>
+						<option value="chrome">Google Chrome (W3C)</option>
+						<option value="firefox">Mozilla Firefox (GeckoDriver)</option>
+						<option value="edge">Microsoft Edge (Chromium)</option>
+						<option value="webkit">WebKit (Playwright)</option>
+					</select>
+					<p
+						id="static-select-output"
+						data-testid="static-select-output"
+						class="output-box mono"
+						aria-live="polite"
+					>
+						Selected: none
+					</p>
+				</div>
+
+				<div class="sub-panel">
+					<label for="dynamic-combobox-input" class="field-label">
+						Dynamic Searchable Combobox (ARIA)
+					</label>
+					<div class="combobox-wrap">
+						<input
+							id="dynamic-combobox-input"
+							data-testid="dynamic-combobox-input"
+							type="text"
+							class="input"
+							role="combobox"
+							aria-autocomplete="list"
+							aria-expanded="false"
+							aria-controls="dynamic-combobox-listbox"
+							aria-activedescendant=""
+							placeholder="Type to search framework (e.g., Selenium, Playwright)..."
+							autocomplete="off"
+						/>
+						<ul
+							id="dynamic-combobox-listbox"
+							data-testid="dynamic-combobox-list"
+							role="listbox"
+							aria-label="Test automation frameworks"
+							class="combobox-list"
+							hidden
+						></ul>
+					</div>
+					<p
+						id="dynamic-combobox-output"
+						data-testid="dynamic-combobox-output"
+						class="output-box mono"
+						aria-live="polite"
+					>
+						Selected framework: none
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- 3. JavaScript Alert, Confirm & Prompt -->
+		<section
+			class="lab-card card"
+			aria-labelledby="lab-alerts-heading"
+			data-testid="practice-alerts-section"
+		>
+			<div class="lab-head">
+				<div>
+					<h2 id="lab-alerts-heading">3. JavaScript Alert, Confirm &amp; Prompt</h2>
+					<p class="lab-desc">
+						Practice <code class="mono">driver.switchTo().alert()</code> and Playwright{' '}
+						<code class="mono">page.on('dialog')</code> handlers.
+					</p>
+				</div>
+				<span class="lab-tag mono">window dialogs</span>
+			</div>
+
+			<div class="btn-row">
+				<button
+					type="button"
+					id="trigger-alert-btn"
+					data-testid="trigger-alert-btn"
+					class="btn btn-primary btn-sm"
+				>
+					Trigger Alert
+				</button>
+				<button
+					type="button"
+					id="trigger-confirm-btn"
+					data-testid="trigger-confirm-btn"
+					class="btn btn-secondary btn-sm"
+				>
+					Trigger Confirm
+				</button>
+				<button
+					type="button"
+					id="trigger-prompt-btn"
+					data-testid="trigger-prompt-btn"
+					class="btn btn-secondary btn-sm"
+				>
+					Trigger Prompt
+				</button>
+			</div>
+
+			<p
+				id="alert-result-output"
+				data-testid="alert-result-output"
+				class="output-box mono"
+				aria-live="polite"
+			>
+				Dialog result: waiting for trigger.
+			</p>
+		</section>
+
+		<!-- 4. Explicit Wait Delayed Loader & Accessible Modal -->
+		<section
+			class="lab-card card"
+			aria-labelledby="lab-waits-heading"
+			data-testid="practice-waits-section"
+		>
+			<div class="lab-head">
+				<div>
+					<h2 id="lab-waits-heading">4. Explicit Wait Loader &amp; Modal Dialog</h2>
+					<p class="lab-desc">
+						Test <code class="mono">WebDriverWait</code> / <code class="mono">waitFor()</code>{' '}
+						against configurable delays, plus focus-trapped accessible modal handling.
+					</p>
+				</div>
+				<span class="lab-tag mono">explicit waits + dialog</span>
+			</div>
+
+			<div class="two-col-grid">
+				<div class="sub-panel">
+					<label for="delay-duration-select" class="field-label">Simulated API Delay</label>
+					<div class="inline-controls">
+						<select id="delay-duration-select" data-testid="delay-duration-select" class="select">
+							<option value="2000">2 seconds</option>
+							<option value="3000" selected>3 seconds</option>
+							<option value="4000">4 seconds</option>
+							<option value="5000">5 seconds</option>
+						</select>
+						<button
+							type="button"
+							id="load-delayed-btn"
+							data-testid="load-delayed-btn"
+							class="btn btn-primary btn-sm"
+						>
+							Start Wait
+						</button>
+						<button
+							type="button"
+							id="reset-delayed-btn"
+							data-testid="reset-delayed-btn"
+							class="btn btn-secondary btn-sm"
+						>
+							Reset
+						</button>
+					</div>
+
+					<div id="delayed-area" class="delayed-area" aria-live="polite">
+						<p
+							id="loading-spinner"
+							data-testid="loading-spinner"
+							role="status"
+							class="loading-msg mono"
+							hidden
+						>
+							Fetching async payload...
+						</p>
+						<div id="delayed-slot"></div>
+					</div>
+				</div>
+
+				<div class="sub-panel">
+					<h3 class="sub-heading">Accessible Modal Dialog</h3>
+					<p class="lab-desc-sm">
+						Opens a focus-trapped <code class="mono">role="dialog"</code> modal that closes on
+						Escape and restores focus on close.
+					</p>
+					<button
+						type="button"
+						id="open-modal-btn"
+						data-testid="open-modal-btn"
+						class="btn btn-secondary btn-sm"
+					>
+						Open Practice Modal
+					</button>
+					<p
+						id="modal-result-output"
+						data-testid="modal-result-output"
+						class="output-box mono"
+						aria-live="polite"
+					>
+						Modal status: closed
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- 5. Shadow DOM & Sandboxed Iframe -->
+		<section
+			class="lab-card card"
+			aria-labelledby="lab-frames-heading"
+			data-testid="practice-frames-section"
+		>
+			<div class="lab-head">
+				<div>
+					<h2 id="lab-frames-heading">5. Shadow DOM &amp; Sandboxed Iframe</h2>
+					<p class="lab-desc">
+						Practice <code class="mono">getShadowRoot()</code> and{' '}
+						<code class="mono">switchTo().frame()</code> / <code class="mono">frameLocator()</code>.
+					</p>
+				</div>
+				<span class="lab-tag mono">shadowRoot + iframe</span>
+			</div>
+
+			<div class="two-col-grid">
+				<div class="sub-panel">
+					<h3 class="sub-heading">Open Shadow DOM Widget</h3>
+					<div id="shadow-host" data-testid="shadow-host"></div>
+				</div>
+
+				<div class="sub-panel">
+					<h3 class="sub-heading">Sandboxed Iframe Target</h3>
+					<iframe
+						id="practice-iframe"
+						name="practice-iframe"
+						data-testid="practice-iframe"
+						title="SDET Practice Iframe"
+						src="/practice-frame.html"
+						sandbox="allow-scripts allow-same-origin allow-forms"
+						class="practice-iframe"
+					></iframe>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<!-- Modal Backdrop + Dialog -->
+	<div id="modal-backdrop" class="modal-backdrop" hidden>
+		<div
+			id="practice-modal"
+			data-testid="practice-modal"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="practice-modal-title"
+			class="modal-dialog card"
+		>
+			<div class="modal-header">
+				<h2 id="practice-modal-title">Practice Modal Dialog</h2>
+				<button
+					type="button"
+					id="modal-x-btn"
+					data-testid="modal-x-btn"
+					class="btn btn-secondary btn-sm"
+					aria-label="Close modal"
+				>
+					Close
+				</button>
+			</div>
+			<p class="modal-body-copy">
+				Verify modal visibility, submit text, or press <kbd>Escape</kbd> to dismiss.
+			</p>
+			<form id="modal-form" class="modal-form">
+				<label for="modal-note-input" class="field-label">Assertion Note</label>
+				<input
+					id="modal-note-input"
+					data-testid="modal-note-input"
+					type="text"
+					class="input"
+					placeholder="Enter verification text..."
+				/>
+				<div class="modal-footer">
+					<button
+						type="button"
+						id="modal-close-btn"
+						data-testid="modal-close-btn"
+						class="btn btn-secondary btn-sm"
+					>
+						Cancel
+					</button>
+					<button
+						type="submit"
+						id="modal-save-btn"
+						data-testid="modal-save-btn"
+						class="btn btn-primary btn-sm"
+					>
+						Save &amp; Close
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.page-header {
+		padding-block: 2.25rem 2rem;
+		border-bottom: 1px solid var(--border);
+		background-color: var(--surface);
+	}
+
+	.breadcrumb ol {
+		list-style: none;
+		margin: 0 0 0.85rem;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '/';
+		margin-left: 0.45rem;
+		color: var(--border-strong);
+	}
+
+	.breadcrumb li[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.7rem, 3vw, 2.25rem);
+		letter-spacing: -0.02em;
+	}
+
+	.page-lead {
+		margin: 0;
+		color: var(--text-muted);
+		max-width: 66ch;
+	}
+
+	.playground-stack {
+		padding-top: 2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.75rem;
+	}
+
+	.lab-card {
+		padding: 1.5rem;
+	}
+
+	.lab-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 0.75rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.lab-head h2 {
+		margin: 0 0 0.35rem;
+		font-size: 1.28rem;
+	}
+
+	.lab-desc {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 0.94rem;
+		max-width: 64ch;
+	}
+
+	.lab-desc-sm {
+		margin: 0 0 0.75rem;
+		color: var(--text-muted);
+		font-size: 0.88rem;
+	}
+
+	.lab-tag {
+		font-size: 0.76rem;
+		font-weight: 600;
+		padding: 0.25rem 0.6rem;
+		border-radius: 6px;
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		color: var(--text-muted);
+	}
+
+	.field-label {
+		display: block;
+		font-size: 0.87rem;
+		font-weight: 700;
+		margin-bottom: 0.4rem;
+		color: var(--text);
+	}
+
+	.table-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.85rem;
+	}
+
+	.toolbar-search {
+		flex: 1 1 260px;
+		max-width: 420px;
+	}
+
+	.status-line {
+		margin: 0;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.sort-btn {
+		appearance: none;
+		background: none;
+		border: 0;
+		padding: 0;
+		font: inherit;
+		font-weight: 700;
+		color: inherit;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.sort-btn:hover {
+		color: var(--accent);
+	}
+
+	:global(.status-pill) {
+		display: inline-block;
+		padding: 0.16rem 0.55rem;
+		border-radius: 6px;
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	:global(.status-pass) {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+	}
+
+	:global(.status-fail) {
+		background-color: var(--status-fail-bg);
+		color: var(--status-fail-fg);
+	}
+
+	:global(.status-skipped) {
+		background-color: var(--status-skip-bg);
+		color: var(--status-skip-fg);
+	}
+
+	:global(.row-actions) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	:global(.row-action-btn) {
+		appearance: none;
+		padding: 0.25rem 0.55rem;
+		border-radius: 6px;
+		border: 1.5px solid var(--border-strong);
+		background: var(--surface);
+		color: var(--text);
+		font-family: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	:global(.row-action-btn:hover) {
+		border-color: var(--accent);
+		background: var(--surface-alt);
+	}
+
+	.add-row-form {
+		margin-top: 1.25rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.sub-heading {
+		margin: 0 0 0.75rem;
+		font-size: 1rem;
+		font-weight: 700;
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1fr 1fr;
+		gap: 0.85rem;
+	}
+
+	.form-actions {
+		margin-top: 0.85rem;
+	}
+
+	.two-col-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+
+	.sub-panel {
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 1rem;
+	}
+
+	.combobox-wrap {
+		position: relative;
+	}
+
+	.combobox-list {
+		list-style: none;
+		margin: 0.35rem 0 0;
+		padding: 0.3rem;
+		border-radius: 8px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		max-height: 210px;
+		overflow-y: auto;
+	}
+
+	:global(.combobox-option) {
+		padding: 0.45rem 0.65rem;
+		border-radius: 6px;
+		cursor: pointer;
+		font-size: 0.92rem;
+	}
+
+	:global(.combobox-option:hover),
+	:global(.combobox-option[aria-selected='true']) {
+		background-color: var(--accent-soft);
+		color: var(--accent-soft-fg);
+		font-weight: 600;
+	}
+
+	.btn-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.inline-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+	}
+
+	.inline-controls .select {
+		width: auto;
+		min-width: 140px;
+	}
+
+	.delayed-area {
+		margin-top: 0.85rem;
+	}
+
+	.loading-msg {
+		margin: 0;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--accent);
+	}
+
+	:global(.delayed-result-box) {
+		padding: 0.75rem 0.9rem;
+		border-radius: 7px;
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+		border: 1px solid var(--border);
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+
+	.output-box {
+		margin: 0.85rem 0 0;
+		padding: 0.65rem 0.85rem;
+		border-radius: 7px;
+		background-color: var(--surface);
+		border: 1px solid var(--border);
+		font-size: 0.86rem;
+		color: var(--text);
+	}
+
+	.practice-iframe {
+		width: 100%;
+		min-height: 150px;
+		border: 1.5px solid var(--border-strong);
+		border-radius: 8px;
+		background-color: var(--surface);
+	}
+
+	.modal-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 200;
+		background-color: rgba(15, 23, 42, 0.7);
+		display: grid;
+		place-items: center;
+		padding: 1rem;
+	}
+
+	.modal-backdrop[hidden] {
+		display: none;
+	}
+
+	.modal-dialog {
+		width: 100%;
+		max-width: 460px;
+		padding: 1.4rem;
+	}
+
+	.modal-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.modal-header h2 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+
+	.modal-body-copy {
+		margin: 0 0 1rem;
+		color: var(--text-muted);
+		font-size: 0.93rem;
+	}
+
+	.modal-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.modal-footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+		margin-top: 0.25rem;
+	}
+
+	@media (max-width: 820px) {
+		.form-grid {
+			grid-template-columns: 1fr 1fr;
+		}
+		.two-col-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 540px) {
+		.form-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	// -------------------------------------------------------------------------
+	// 1. Static & Dynamic Web Table
+	// -------------------------------------------------------------------------
+	type TestStatus = 'Pass' | 'Fail' | 'Skipped';
+	interface TestRow {
+		id: number;
+		name: string;
+		module: string;
+		status: TestStatus;
+		duration: number;
+	}
+
+	let rows: TestRow[] = [
+		{ id: 101, name: 'Login with valid credentials', module: 'Auth', status: 'Pass', duration: 640 },
+		{ id: 102, name: 'Add item to cart and checkout', module: 'Checkout', status: 'Pass', duration: 1420 },
+		{ id: 103, name: 'Handle stale dynamic dropdown', module: 'Search', status: 'Fail', duration: 3120 },
+		{ id: 104, name: 'Verify PUT vs PATCH response code', module: 'API', status: 'Pass', duration: 290 },
+		{ id: 105, name: 'Retry flaky payment webhook', module: 'Checkout', status: 'Skipped', duration: 980 },
+	];
+
+	let nextId = 106;
+	let sortKey: keyof TestRow | null = null;
+	let sortDir: 'asc' | 'desc' = 'asc';
+
+	const tableBody = document.getElementById('web-table-body');
+	const tableSearch = document.getElementById('table-search-input') as HTMLInputElement | null;
+	const tableStatus = document.getElementById('table-status');
+	const sortButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.sort-btn'));
+
+	function renderTable() {
+		if (!tableBody) return;
+		const query = (tableSearch?.value || '').trim().toLowerCase();
+
+		let filtered = rows.filter(
+			(r) =>
+				!query ||
+				String(r.id).includes(query) ||
+				r.name.toLowerCase().includes(query) ||
+				r.module.toLowerCase().includes(query) ||
+				r.status.toLowerCase().includes(query),
+		);
+
+		if (sortKey) {
+			const key = sortKey;
+			filtered = [...filtered].sort((a, b) => {
+				const va = a[key];
+				const vb = b[key];
+				if (typeof va === 'number' && typeof vb === 'number') {
+					return sortDir === 'asc' ? va - vb : vb - va;
+				}
+				return sortDir === 'asc'
+					? String(va).localeCompare(String(vb))
+					: String(vb).localeCompare(String(va));
+			});
+		}
+
+		tableBody.innerHTML = '';
+
+		if (filtered.length === 0) {
+			const tr = document.createElement('tr');
+			const td = document.createElement('td');
+			td.colSpan = 6;
+			td.textContent = 'No matching test cases found.';
+			tr.appendChild(td);
+			tableBody.appendChild(tr);
+		} else {
+			filtered.forEach((row) => {
+				const tr = document.createElement('tr');
+				tr.dataset.rowId = String(row.id);
+
+				const statusClass =
+					row.status === 'Pass'
+						? 'status-pass'
+						: row.status === 'Fail'
+							? 'status-fail'
+							: 'status-skipped';
+
+				tr.innerHTML = `
+					<td class="mono">${row.id}</td>
+					<td>${escapeHtml(row.name)}</td>
+					<td>${escapeHtml(row.module)}</td>
+					<td><span class="status-pill ${statusClass}">${row.status}</span></td>
+					<td class="mono">${row.duration}</td>
+					<td>
+						<div class="row-actions">
+							<button type="button" class="row-action-btn" data-action="toggle" data-id="${row.id}" data-testid="toggle-status-btn" aria-label="Cycle status for ${escapeAttr(row.name)}">Toggle</button>
+							<button type="button" class="row-action-btn" data-action="delete" data-id="${row.id}" data-testid="delete-row-btn" aria-label="Delete row ${escapeAttr(row.name)}">Delete</button>
+						</div>
+					</td>
+				`;
+				tableBody.appendChild(tr);
+			});
+		}
+
+		if (tableStatus) {
+			tableStatus.textContent = `Showing ${filtered.length} of ${rows.length} test cases`;
+		}
+
+		sortButtons.forEach((btn) => {
+			const th = btn.closest('th');
+			const isActive = btn.dataset.sortKey === sortKey;
+			if (th) {
+				th.setAttribute('aria-sort', isActive ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+			}
+			const ind = btn.querySelector('.sort-ind');
+			if (ind) {
+				ind.textContent = isActive ? (sortDir === 'asc' ? '↑' : '↓') : '↕';
+			}
+		});
+	}
+
+	function escapeHtml(str: string): string {
+		return str
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	}
+
+	function escapeAttr(str: string): string {
+		return escapeHtml(str).replace(/'/g, '&#39;');
+	}
+
+	sortButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const key = btn.dataset.sortKey as keyof TestRow;
+			if (sortKey === key) {
+				sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+			} else {
+				sortKey = key;
+				sortDir = 'asc';
+			}
+			renderTable();
+		});
+	});
+
+	tableSearch?.addEventListener('input', renderTable);
+
+	tableBody?.addEventListener('click', (event) => {
+		const target = (event.target as HTMLElement).closest<HTMLButtonElement>('.row-action-btn');
+		if (!target) return;
+		const id = Number(target.dataset.id);
+		const action = target.dataset.action;
+
+		if (action === 'delete') {
+			rows = rows.filter((r) => r.id !== id);
+			renderTable();
+		} else if (action === 'toggle') {
+			const order: TestStatus[] = ['Pass', 'Fail', 'Skipped'];
+			rows = rows.map((r) => {
+				if (r.id !== id) return r;
+				const nextStatus = order[(order.indexOf(r.status) + 1) % order.length];
+				return { ...r, status: nextStatus };
+			});
+			renderTable();
+		}
+	});
+
+	const addRowForm = document.getElementById('add-row-form') as HTMLFormElement | null;
+	addRowForm?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const nameInput = document.getElementById('new-testcase-input') as HTMLInputElement;
+		const modSelect = document.getElementById('new-module-select') as HTMLSelectElement;
+		const statSelect = document.getElementById('new-status-select') as HTMLSelectElement;
+		const durInput = document.getElementById('new-duration-input') as HTMLInputElement;
+
+		const name = nameInput.value.trim();
+		if (!name) return;
+
+		rows.push({
+			id: nextId++,
+			name,
+			module: modSelect.value,
+			status: statSelect.value as TestStatus,
+			duration: Math.max(50, Number(durInput.value) || 500),
+		});
+		nameInput.value = '';
+		renderTable();
+		nameInput.focus();
+	});
+
+	renderTable();
+
+	// -------------------------------------------------------------------------
+	// 2. Static <select> & Dynamic ARIA Combobox
+	// -------------------------------------------------------------------------
+	const staticSelect = document.getElementById('static-country-select') as HTMLSelectElement | null;
+	const staticOutput = document.getElementById('static-select-output');
+	staticSelect?.addEventListener('change', () => {
+		if (!staticOutput) return;
+		const optText = staticSelect.selectedOptions[0]?.textContent || 'none';
+		staticOutput.textContent = staticSelect.value
+			? `Selected: ${optText} (value="${staticSelect.value}")`
+			: 'Selected: none';
+	});
+
+	const frameworks = [
+		'Selenium WebDriver (Java)',
+		'Playwright (TypeScript)',
+		'TestNG',
+		'JUnit 5',
+		'REST Assured',
+		'Cypress',
+		'Cucumber BDD',
+		'Appium',
+	];
+
+	const comboInput = document.getElementById('dynamic-combobox-input') as HTMLInputElement | null;
+	const comboList = document.getElementById('dynamic-combobox-listbox') as HTMLUListElement | null;
+	const comboOutput = document.getElementById('dynamic-combobox-output');
+	let comboActiveIndex = -1;
+	let currentComboOptions: string[] = [];
+
+	function renderComboOptions(filterText: string) {
+		if (!comboList || !comboInput) return;
+		const q = filterText.trim().toLowerCase();
+		currentComboOptions = frameworks.filter((item) => item.toLowerCase().includes(q));
+		comboList.innerHTML = '';
+		comboActiveIndex = -1;
+		comboInput.setAttribute('aria-activedescendant', '');
+
+		if (currentComboOptions.length === 0) {
+			const emptyLi = document.createElement('li');
+			emptyLi.className = 'combobox-option';
+			emptyLi.setAttribute('role', 'option');
+			emptyLi.setAttribute('aria-disabled', 'true');
+			emptyLi.textContent = 'No matching framework';
+			comboList.appendChild(emptyLi);
+		} else {
+			currentComboOptions.forEach((item, idx) => {
+				const li = document.createElement('li');
+				li.id = `combo-opt-${idx}`;
+				li.className = 'combobox-option';
+				li.setAttribute('role', 'option');
+				li.setAttribute('aria-selected', 'false');
+				li.dataset.testid = 'combobox-option';
+				li.dataset.value = item;
+				li.textContent = item;
+				li.addEventListener('mousedown', (e) => {
+					e.preventDefault();
+					selectComboValue(item);
+				});
+				comboList.appendChild(li);
+			});
+		}
+		comboList.hidden = false;
+		comboInput.setAttribute('aria-expanded', 'true');
+	}
+
+	function closeCombo() {
+		if (!comboList || !comboInput) return;
+		comboList.hidden = true;
+		comboInput.setAttribute('aria-expanded', 'false');
+		comboInput.setAttribute('aria-activedescendant', '');
+		comboActiveIndex = -1;
+	}
+
+	function selectComboValue(val: string) {
+		if (comboInput) comboInput.value = val;
+		if (comboOutput) comboOutput.textContent = `Selected framework: ${val}`;
+		closeCombo();
+	}
+
+	function highlightComboOption(index: number) {
+		if (!comboList || !comboInput) return;
+		const items = Array.from(comboList.querySelectorAll<HTMLLIElement>('[data-value]'));
+		items.forEach((li, idx) => {
+			li.setAttribute('aria-selected', String(idx === index));
+		});
+		if (index >= 0 && items[index]) {
+			comboInput.setAttribute('aria-activedescendant', items[index].id);
+			items[index].scrollIntoView({ block: 'nearest' });
+		}
+	}
+
+	comboInput?.addEventListener('focus', () => renderComboOptions(comboInput.value));
+	comboInput?.addEventListener('input', () => renderComboOptions(comboInput.value));
+	comboInput?.addEventListener('blur', () => window.setTimeout(closeCombo, 120));
+	comboInput?.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			if (comboList?.hidden) renderComboOptions(comboInput.value);
+			if (currentComboOptions.length > 0) {
+				comboActiveIndex = (comboActiveIndex + 1) % currentComboOptions.length;
+				highlightComboOption(comboActiveIndex);
+			}
+		} else if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			if (currentComboOptions.length > 0) {
+				comboActiveIndex =
+					comboActiveIndex <= 0 ? currentComboOptions.length - 1 : comboActiveIndex - 1;
+				highlightComboOption(comboActiveIndex);
+			}
+		} else if (event.key === 'Enter' && !comboList?.hidden && comboActiveIndex >= 0) {
+			event.preventDefault();
+			selectComboValue(currentComboOptions[comboActiveIndex]);
+		} else if (event.key === 'Escape') {
+			closeCombo();
+		}
+	});
+
+	// -------------------------------------------------------------------------
+	// 3. JavaScript Alert, Confirm & Prompt
+	// -------------------------------------------------------------------------
+	const alertResult = document.getElementById('alert-result-output');
+
+	document.getElementById('trigger-alert-btn')?.addEventListener('click', () => {
+		window.alert('SDET Testing Alert: Selenium WebDriver switchTo().alert() works!');
+		if (alertResult) alertResult.textContent = 'Dialog result: Alert acknowledged (OK).';
+	});
+
+	document.getElementById('trigger-confirm-btn')?.addEventListener('click', () => {
+		const accepted = window.confirm('Proceed with automated regression run?');
+		if (alertResult) {
+			alertResult.textContent = accepted
+				? 'Dialog result: Confirm accepted (true).'
+				: 'Dialog result: Confirm dismissed (false).';
+		}
+	});
+
+	document.getElementById('trigger-prompt-btn')?.addEventListener('click', () => {
+		const val = window.prompt('Enter browser name for test run:', 'Chrome');
+		if (alertResult) {
+			alertResult.textContent =
+				val === null
+					? 'Dialog result: Prompt cancelled (null).'
+					: `Dialog result: Prompt submitted ("${val}").`;
+		}
+	});
+
+	// -------------------------------------------------------------------------
+	// 4. Explicit Wait Loader & Focus-Trapped Accessible Modal
+	// -------------------------------------------------------------------------
+	const delaySelect = document.getElementById('delay-duration-select') as HTMLSelectElement | null;
+	const loadDelayedBtn = document.getElementById('load-delayed-btn') as HTMLButtonElement | null;
+	const resetDelayedBtn = document.getElementById('reset-delayed-btn') as HTMLButtonElement | null;
+	const spinnerEl = document.getElementById('loading-spinner');
+	const delayedSlot = document.getElementById('delayed-slot');
+	let delayTimer: number | null = null;
+
+	loadDelayedBtn?.addEventListener('click', () => {
+		if (delayTimer !== null) window.clearTimeout(delayTimer);
+		const ms = Number(delaySelect?.value || '3000');
+		if (delayedSlot) delayedSlot.innerHTML = '';
+		if (spinnerEl) spinnerEl.hidden = false;
+		if (loadDelayedBtn) loadDelayedBtn.disabled = true;
+
+		delayTimer = window.setTimeout(() => {
+			if (spinnerEl) spinnerEl.hidden = true;
+			if (loadDelayedBtn) loadDelayedBtn.disabled = false;
+			if (delayedSlot) {
+				const box = document.createElement('div');
+				box.id = 'delayed-element';
+				box.dataset.testid = 'delayed-element';
+				box.className = 'delayed-result-box';
+				box.textContent = `Async element loaded cleanly after ${ms / 1000} seconds!`;
+				delayedSlot.appendChild(box);
+			}
+			delayTimer = null;
+		}, ms);
+	});
+
+	resetDelayedBtn?.addEventListener('click', () => {
+		if (delayTimer !== null) {
+			window.clearTimeout(delayTimer);
+			delayTimer = null;
+		}
+		if (spinnerEl) spinnerEl.hidden = true;
+		if (loadDelayedBtn) loadDelayedBtn.disabled = false;
+		if (delayedSlot) delayedSlot.innerHTML = '';
+	});
+
+	const modalBackdrop = document.getElementById('modal-backdrop');
+	const openModalBtn = document.getElementById('open-modal-btn') as HTMLButtonElement | null;
+	const closeModalBtn = document.getElementById('modal-close-btn') as HTMLButtonElement | null;
+	const xModalBtn = document.getElementById('modal-x-btn') as HTMLButtonElement | null;
+	const modalForm = document.getElementById('modal-form') as HTMLFormElement | null;
+	const modalNoteInput = document.getElementById('modal-note-input') as HTMLInputElement | null;
+	const modalOutput = document.getElementById('modal-result-output');
+
+	function getFocusableInsideModal(): HTMLElement[] {
+		if (!modalBackdrop) return [];
+		return Array.from(
+			modalBackdrop.querySelectorAll<HTMLElement>(
+				'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+			),
+		);
+	}
+
+	function openModal() {
+		if (!modalBackdrop) return;
+		modalBackdrop.hidden = false;
+		modalNoteInput?.focus();
+	}
+
+	function closeModal(statusMsg: string) {
+		if (!modalBackdrop) return;
+		modalBackdrop.hidden = true;
+		if (modalOutput) modalOutput.textContent = statusMsg;
+		openModalBtn?.focus();
+	}
+
+	openModalBtn?.addEventListener('click', openModal);
+	closeModalBtn?.addEventListener('click', () => closeModal('Modal status: cancelled'));
+	xModalBtn?.addEventListener('click', () => closeModal('Modal status: dismissed'));
+
+	modalBackdrop?.addEventListener('click', (event) => {
+		if (event.target === modalBackdrop) {
+			closeModal('Modal status: dismissed');
+		}
+	});
+
+	modalForm?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const note = modalNoteInput?.value.trim() || '';
+		if (modalNoteInput) modalNoteInput.value = '';
+		closeModal(note ? `Modal status: saved "${note}"` : 'Modal status: saved (empty note)');
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (!modalBackdrop || modalBackdrop.hidden) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeModal('Modal status: closed via Escape');
+			return;
+		}
+		if (event.key === 'Tab') {
+			const focusable = getFocusableInsideModal();
+			if (focusable.length === 0) return;
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			if (event.shiftKey && document.activeElement === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && document.activeElement === last) {
+				event.preventDefault();
+				first.focus();
+			}
+		}
+	});
+
+	// -------------------------------------------------------------------------
+	// 5. Open Shadow DOM Widget & Iframe Theme Sync
+	// -------------------------------------------------------------------------
+	const shadowHost = document.getElementById('shadow-host');
+	if (shadowHost && !shadowHost.shadowRoot) {
+		const shadow = shadowHost.attachShadow({ mode: 'open' });
+		shadow.innerHTML = `
+			<style>
+				:host {
+					display: block;
+					font-family: inherit;
+				}
+				.shadow-box {
+					display: flex;
+					flex-direction: column;
+					gap: 0.65rem;
+				}
+				label {
+					font-size: 0.87rem;
+					font-weight: 700;
+					color: var(--text);
+				}
+				.row {
+					display: flex;
+					gap: 0.5rem;
+					flex-wrap: wrap;
+				}
+				input {
+					flex: 1;
+					min-width: 150px;
+					padding: 0.5rem 0.7rem;
+					border-radius: 7px;
+					border: 1.5px solid var(--border-strong);
+					background: var(--surface);
+					color: var(--text);
+					font-family: inherit;
+					font-size: 0.9rem;
+				}
+				button {
+					padding: 0.5rem 0.9rem;
+					border-radius: 7px;
+					border: 1.5px solid var(--accent);
+					background: var(--accent);
+					color: var(--accent-fg);
+					font-family: inherit;
+					font-size: 0.875rem;
+					font-weight: 600;
+					cursor: pointer;
+				}
+				input:focus-visible,
+				button:focus-visible {
+					outline: 3px solid var(--focus-ring);
+					outline-offset: 2px;
+				}
+				p {
+					margin: 0;
+					padding: 0.6rem 0.8rem;
+					border-radius: 7px;
+					background: var(--surface);
+					border: 1px solid var(--border);
+					font-family: 'JetBrains Mono', ui-monospace, monospace;
+					font-size: 0.84rem;
+					color: var(--text);
+				}
+			</style>
+			<div class="shadow-box">
+				<label for="shadow-input">Shadow DOM Input</label>
+				<div class="row">
+					<input id="shadow-input" data-testid="shadow-input" type="text" placeholder="Type inside ShadowRoot..." />
+					<button id="shadow-submit" data-testid="shadow-submit" type="button">Submit Shadow</button>
+				</div>
+				<p id="shadow-output" data-testid="shadow-output" aria-live="polite">Shadow output: idle</p>
+			</div>
+		`;
+
+		const sInput = shadow.getElementById('shadow-input') as HTMLInputElement | null;
+		const sBtn = shadow.getElementById('shadow-submit');
+		const sOut = shadow.getElementById('shadow-output');
+		sBtn?.addEventListener('click', () => {
+			if (!sOut) return;
+			const val = sInput?.value.trim() || '';
+			sOut.textContent = val ? `Shadow verified: "${val}"` : 'Shadow verified: (empty)';
+		});
+	}
+
+	// Keep sandboxed iframe theme synchronized with parent toggle
+	const iframeEl = document.getElementById('practice-iframe') as HTMLIFrameElement | null;
+	function syncIframeTheme() {
+		const theme = document.documentElement.dataset.theme || 'light';
+		iframeEl?.contentWindow?.postMessage({ type: 'theme', theme }, window.location.origin);
+	}
+	iframeEl?.addEventListener('load', syncIframeTheme);
+	new MutationObserver(syncIframeTheme).observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ['data-theme'],
+	});
+</script>
