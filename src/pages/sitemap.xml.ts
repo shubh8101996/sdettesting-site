@@ -13,6 +13,8 @@ const STATIC_ROUTES = [
 	{ path: '/cheatsheets/', priority: '0.8' },
 	{ path: '/interview/', priority: '0.8' },
 	{ path: '/practice/', priority: '0.8' },
+	{ path: '/practice/a11y/', priority: '0.8' },
+	{ path: '/api-sandbox/', priority: '0.8' },
 	{ path: '/about/', priority: '0.7' },
 	{ path: '/links/', priority: '0.7' },
 ];

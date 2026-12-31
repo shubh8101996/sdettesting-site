@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Aarav Sharma",
+    "role": "Lead SDET",
+    "email": "aarav.sharma@sdettesting.example",
+    "active": true,
+    "skills": ["Selenium", "Java", "TestNG", "Playwright"]
+  },
+  {
+    "id": 2,
+    "name": "Maya Lin",
+    "role": "QA Automation Engineer",
+    "email": "maya.lin@sdettesting.example",
+    "active": true,
+    "skills": ["Playwright", "TypeScript", "CI/CD", "Axe-Core"]
+  },
+  {
+    "id": 3,
+    "name": "Liam O'Connor",
+    "role": "API Test Architect",
+    "email": "liam.oconnor@sdettesting.example",
+    "active": true,
+    "skills": ["REST Assured", "Postman", "OpenAPI", "Docker"]
+  },
+  {
+    "id": 4,
+    "name": "Priya Nair",
+    "role": "Accessibility Specialist",
+    "email": "priya.nair@sdettesting.example",
+    "active": true,
+    "skills": ["WCAG 2.1 AA", "NVDA", "ARIA", "Playwright"]
+  },
+  {
+    "id": 5,
+    "name": "Carlos Mendez",
+    "role": "Performance QA Engineer",
+    "email": "carlos.mendez@sdettesting.example",
+    "active": false,
+    "skills": ["JMeter", "k6", "Java", "Grafana"]
+  },
+  {
+    "id": 6,
+    "name": "Hannah Kim",
+    "role": "Mobile Automation SDET",
+    "email": "hannah.kim@sdettesting.example",
+    "active": true,
+    "skills": ["Appium", "Selenium Grid", "Java", "GitHub Actions"]
+  }
+]

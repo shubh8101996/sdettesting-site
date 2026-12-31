@@ -1,0 +1,1108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const LIVE_ENDPOINTS = [
+	{
+		id: 'users-list',
+		path: '/api/users.json',
+		title: 'Users Collection',
+		desc: 'Array of 6 test engineers with id, name, role, email, active status, and skills array.',
+	},
+	{
+		id: 'user-detail',
+		path: '/api/users/1.json',
+		title: 'Single User Detail',
+		desc: 'Single user object (id: 1) with department, location, and ISO joinedAt timestamp.',
+	},
+	{
+		id: 'products-list',
+		path: '/api/products.json',
+		title: 'Products Catalog',
+		desc: 'Array of 6 QA tools & handbooks with SKU, numeric price, and stock booleans.',
+	},
+	{
+		id: 'orders-nested',
+		path: '/api/orders.json',
+		title: 'Nested Order Payload',
+		desc: 'Nested customer, line-items array, shipping, and payment objects for JSONPath & schema tests.',
+	},
+];
+---
+
+<BaseLayout
+	title="Mock REST API Sandbox & Live JSON Endpoints | SDET Testing"
+	description="Free static REST API JSON endpoints for Postman, cURL, REST Assured, and Playwright APIRequestContext testing, plus an interactive HTTP status & code snippet generator."
+	canonicalPath="/api-sandbox/"
+>
+	<section class="page-header">
+		<div class="container">
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li><a href="/practice/">Practice</a></li>
+					<li aria-current="page">REST API Sandbox</li>
+				</ol>
+			</nav>
+			<h1>Mock REST API Sandbox</h1>
+			<p class="page-lead">
+				Practice API automation with real CORS-enabled <code class="mono">GET</code> JSON
+				endpoints for Postman, cURL, REST Assured, and Playwright—plus an interactive client-side
+				simulator for <code class="mono">POST</code>, <code class="mono">PUT</code>,{' '}
+				<code class="mono">PATCH</code>, <code class="mono">DELETE</code>, and error codes.
+			</p>
+
+			<nav class="lab-switcher" aria-label="Practice labs navigation">
+				<a href="/practice/" class="lab-tab">UI Automation Sandbox</a>
+				<a href="/practice/a11y/" class="lab-tab">WCAG Accessibility Lab</a>
+				<a href="/api-sandbox/" class="lab-tab active" aria-current="page">
+					REST API Sandbox
+				</a>
+			</nav>
+		</div>
+	</section>
+
+	<div class="container api-shell">
+		<!-- Live Static GET Endpoints -->
+		<section aria-labelledby="live-endpoints-heading" class="section-block">
+			<div class="section-head">
+				<h2 id="live-endpoints-heading">Live Static GET Endpoints</h2>
+				<p class="section-desc">
+					Deployed with <code class="mono">Access-Control-Allow-Origin: *</code>—call directly
+					from Postman, cURL, REST Assured, or Playwright <code class="mono">request.get()</code>.
+				</p>
+			</div>
+
+			<div class="endpoints-grid">
+				{
+					LIVE_ENDPOINTS.map((ep) => {
+						const fullUrl = `https://sdettesting.com${ep.path}`;
+						return (
+							<article class="endpoint-card card">
+								<div class="ep-top">
+									<span class="method-badge method-get mono">GET</span>
+									<h3 class="ep-title">{ep.title}</h3>
+								</div>
+								<p class="ep-url mono">{fullUrl}</p>
+								<p class="ep-desc">{ep.desc}</p>
+								<div class="ep-actions">
+									<button
+										type="button"
+										class="btn btn-secondary btn-sm copy-url-btn"
+										data-url={fullUrl}
+										aria-label={`Copy ${fullUrl}`}
+									>
+										Copy URL
+									</button>
+									<button
+										type="button"
+										class="btn btn-primary btn-sm load-ep-btn"
+										data-path={ep.path}
+									>
+										Load in Tester
+									</button>
+									<span class="sr-only copy-url-live" aria-live="polite" />
+								</div>
+							</article>
+						);
+					})
+				}
+			</div>
+		</section>
+
+		<!-- Interactive Request Simulator -->
+		<section aria-labelledby="tester-heading" class="tester-card card">
+			<div class="tester-head">
+				<div>
+					<h2 id="tester-heading">Interactive Request Simulator</h2>
+					<p class="section-desc">
+						<code class="mono">GET</code> endpoints perform live network fetches;{' '}
+						<code class="mono">POST</code>/<code class="mono">PUT</code>/<code class="mono">PATCH</code>/<code class="mono">DELETE</code>{' '}
+						and error scenarios return realistic client-side mock payloads.
+					</p>
+				</div>
+			</div>
+
+			<form id="api-tester-form" class="tester-form">
+				<div class="controls-grid">
+					<div>
+						<label for="api-method" class="field-label">HTTP Method</label>
+						<select id="api-method" class="select mono">
+							<option value="GET">GET</option>
+							<option value="POST">POST</option>
+							<option value="PUT">PUT</option>
+							<option value="PATCH">PATCH</option>
+							<option value="DELETE">DELETE</option>
+						</select>
+					</div>
+
+					<div>
+						<label for="api-scenario" class="field-label">Endpoint / Scenario</label>
+						<select id="api-scenario" class="select">
+							<optgroup label="Live Static GET Endpoints">
+								<option value="live:/api/users.json">GET /api/users.json (200 Live)</option>
+								<option value="live:/api/users/1.json">GET /api/users/1.json (200 Live)</option>
+								<option value="live:/api/products.json">GET /api/products.json (200 Live)</option>
+								<option value="live:/api/orders.json">GET /api/orders.json (200 Live)</option>
+							</optgroup>
+							<optgroup label="Simulated Mutations &amp; Status Codes">
+								<option value="sim:post-201">POST /api/users → 201 Created</option>
+								<option value="sim:put-200">PUT /api/users/1 → 200 Updated</option>
+								<option value="sim:patch-200">PATCH /api/users/1 → 200 Partial Update</option>
+								<option value="sim:delete-204">DELETE /api/users/1 → 204 No Content</option>
+								<option value="sim:err-400">POST /api/users → 400 Bad Request</option>
+								<option value="sim:err-401">GET /api/admin → 401 Unauthorized</option>
+								<option value="sim:err-403">DELETE /api/orders/99 → 403 Forbidden</option>
+								<option value="sim:err-404">GET /api/users/999 → 404 Not Found</option>
+								<option value="sim:err-500">GET /api/health → 500 Server Error</option>
+							</optgroup>
+						</select>
+					</div>
+
+					<div>
+						<label for="api-delay" class="field-label">Simulated Delay</label>
+						<select id="api-delay" class="select mono">
+							<option value="0">0 ms</option>
+							<option value="500">500 ms</option>
+							<option value="1500">1500 ms</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="body-field">
+					<label for="api-req-body" class="field-label">Request JSON Body (for POST / PUT / PATCH)</label>
+					<textarea
+						id="api-req-body"
+						rows="5"
+						class="input mono req-textarea"
+						spellcheck="false"
+					></textarea>
+				</div>
+
+				<div class="send-row">
+					<button type="submit" id="api-send-btn" class="btn btn-primary">
+						Send Request
+					</button>
+					<p id="api-live-status" class="live-status" aria-live="polite">
+						Ready to send request.
+					</p>
+				</div>
+			</form>
+
+			<!-- Response Inspector -->
+			<div class="response-panel">
+				<div class="response-meta-bar">
+					<div class="meta-badges">
+						<span id="api-status-badge" class="status-badge status-neutral mono">Status: —</span>
+						<span id="api-res-time" class="time-badge mono">Time: —</span>
+						<span id="api-mode-badge" class="mode-badge">Idle</span>
+					</div>
+					<button
+						type="button"
+						id="copy-res-btn"
+						class="btn btn-secondary btn-sm"
+						aria-label="Copy JSON response body"
+					>
+						Copy Response
+					</button>
+				</div>
+
+				<div class="response-grid">
+					<div class="res-pane">
+						<h3 class="pane-heading">Response Headers</h3>
+						<pre id="api-res-headers" class="code-box mono">Content-Type: application/json; charset=utf-8</pre>
+					</div>
+					<div class="res-pane">
+						<h3 class="pane-heading">Response Body</h3>
+						<pre id="api-res-body" class="code-box mono">// Click "Send Request" to inspect the response payload.</pre>
+					</div>
+				</div>
+			</div>
+
+			<!-- Auto-Generated Code Tabs -->
+			<div class="codegen-panel">
+				<div class="codegen-header">
+					<h3 class="pane-heading">Generated Client Code</h3>
+					<div class="tablist" role="tablist" aria-label="Client code language tabs">
+						<button
+							type="button"
+							role="tab"
+							id="tab-btn-curl"
+							class="tab-btn"
+							aria-selected="true"
+							aria-controls="tab-panel-code"
+							data-lang="curl"
+						>
+							cURL
+						</button>
+						<button
+							type="button"
+							role="tab"
+							id="tab-btn-restassured"
+							class="tab-btn"
+							aria-selected="false"
+							aria-controls="tab-panel-code"
+							data-lang="restassured"
+							tabindex="-1"
+						>
+							REST Assured (Java)
+						</button>
+						<button
+							type="button"
+							role="tab"
+							id="tab-btn-playwright"
+							class="tab-btn"
+							aria-selected="false"
+							aria-controls="tab-panel-code"
+							data-lang="playwright"
+							tabindex="-1"
+						>
+							Playwright API (JS/TS)
+						</button>
+					</div>
+				</div>
+
+				<div
+					id="tab-panel-code"
+					role="tabpanel"
+					aria-labelledby="tab-btn-curl"
+					class="snippet-pane"
+				>
+					<div class="snippet-bar">
+						<span id="codegen-lang-label" class="snippet-label mono">CURL</span>
+						<button
+							type="button"
+							id="copy-codegen-btn"
+							class="copy-snippet-btn"
+							aria-label="Copy generated client code"
+						>
+							Copy
+						</button>
+						<span id="copy-codegen-live" class="sr-only" aria-live="polite"></span>
+					</div>
+					<pre id="codegen-output" class="snippet-pre mono"><code></code></pre>
+				</div>
+			</div>
+		</section>
+	</div>
+</BaseLayout>
+
+<style>
+	.page-header {
+		padding-block: 2.25rem 2rem;
+		border-bottom: 1px solid var(--border);
+		background-color: var(--surface);
+	}
+
+	.breadcrumb ol {
+		list-style: none;
+		margin: 0 0 0.85rem;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '/';
+		margin-left: 0.45rem;
+		color: var(--border-strong);
+	}
+
+	.breadcrumb li[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.7rem, 3vw, 2.25rem);
+		letter-spacing: -0.02em;
+	}
+
+	.page-lead {
+		margin: 0 0 1.25rem;
+		color: var(--text-muted);
+		max-width: 68ch;
+	}
+
+	.lab-switcher {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.lab-tab {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.45rem 0.9rem;
+		border-radius: 8px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+
+	.lab-tab:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+	}
+
+	.lab-tab.active {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.api-shell {
+		padding-top: 2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+
+	.section-head {
+		margin-bottom: 1rem;
+	}
+
+	.section-head h2,
+	.tester-head h2 {
+		margin: 0 0 0.3rem;
+		font-size: 1.3rem;
+	}
+
+	.section-desc {
+		margin: 0;
+		font-size: 0.94rem;
+		color: var(--text-muted);
+	}
+
+	.endpoints-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.endpoint-card {
+		padding: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+	}
+
+	.ep-top {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.method-badge {
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.16rem 0.5rem;
+		border-radius: 5px;
+	}
+
+	.method-get {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+	}
+
+	.ep-title {
+		margin: 0;
+		font-size: 1.04rem;
+	}
+
+	.ep-url {
+		margin: 0;
+		font-size: 0.82rem;
+		color: var(--accent);
+		word-break: break-all;
+	}
+
+	.ep-desc {
+		margin: 0;
+		font-size: 0.89rem;
+		color: var(--text-muted);
+		flex: 1;
+	}
+
+	.ep-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 0.25rem;
+	}
+
+	.tester-card {
+		padding: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.35rem;
+	}
+
+	.tester-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.controls-grid {
+		display: grid;
+		grid-template-columns: 150px 1fr 160px;
+		gap: 0.85rem;
+	}
+
+	.field-label {
+		display: block;
+		font-size: 0.86rem;
+		font-weight: 700;
+		margin-bottom: 0.38rem;
+		color: var(--text);
+	}
+
+	.req-textarea {
+		resize: vertical;
+		font-size: 0.85rem;
+		line-height: 1.5;
+	}
+
+	.send-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.85rem;
+	}
+
+	.live-status {
+		margin: 0;
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.response-panel {
+		border-top: 1px solid var(--border);
+		padding-top: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.response-meta-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.meta-badges {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.status-badge,
+	.time-badge,
+	.mode-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.25rem 0.65rem;
+		border-radius: 6px;
+		font-size: 0.82rem;
+		font-weight: 700;
+		border: 1px solid var(--border);
+	}
+
+	.status-neutral,
+	.time-badge,
+	.mode-badge {
+		background-color: var(--surface-alt);
+		color: var(--text);
+	}
+
+	.status-2xx {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+	}
+
+	.status-4xx {
+		background-color: var(--status-skip-bg);
+		color: var(--status-skip-fg);
+	}
+
+	.status-5xx {
+		background-color: var(--status-fail-bg);
+		color: var(--status-fail-fg);
+	}
+
+	.response-grid {
+		display: grid;
+		grid-template-columns: 0.85fr 1.45fr;
+		gap: 1rem;
+	}
+
+	.res-pane {
+		min-width: 0;
+	}
+
+	.pane-heading {
+		margin: 0 0 0.45rem;
+		font-size: 0.92rem;
+		font-weight: 700;
+	}
+
+	.code-box {
+		margin: 0;
+		padding: 0.9rem;
+		border-radius: 8px;
+		border: 1px solid var(--code-border);
+		background-color: #24292e;
+		color: #e2e8f0;
+		font-size: 0.82rem;
+		line-height: 1.5;
+		overflow-x: auto;
+		max-height: 320px;
+	}
+
+	.codegen-panel {
+		border-top: 1px solid var(--border);
+		padding-top: 1.25rem;
+	}
+
+	.codegen-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.tablist {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.tab-btn {
+		appearance: none;
+		padding: 0.38rem 0.78rem;
+		border-radius: 7px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		font-family: inherit;
+		font-size: 0.84rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.tab-btn[aria-selected='true'] {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.snippet-pane {
+		border-radius: 9px;
+		overflow: hidden;
+		border: 1px solid var(--code-border);
+		background-color: #24292e;
+	}
+
+	.snippet-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.45rem 0.85rem;
+		background-color: var(--code-header-bg);
+		border-bottom: 1px solid var(--code-border);
+		color: var(--code-header-fg);
+	}
+
+	.snippet-label {
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.copy-snippet-btn {
+		appearance: none;
+		background: #2d3748;
+		color: #f8fafc;
+		border: 1px solid #64748b;
+		border-radius: 6px;
+		padding: 0.22rem 0.65rem;
+		font-family: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.copy-snippet-btn[data-copied='true'] {
+		background: #065f46;
+		border-color: #34d399;
+		color: #ffffff;
+	}
+
+	.snippet-pre {
+		margin: 0;
+		padding: 0.95rem 1rem;
+		overflow-x: auto;
+		color: #e2e8f0;
+		font-size: 0.84rem;
+		line-height: 1.55;
+	}
+
+	@media (max-width: 820px) {
+		.endpoints-grid,
+		.controls-grid,
+		.response-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	const methodSelect = document.getElementById('api-method') as HTMLSelectElement | null;
+	const scenarioSelect = document.getElementById('api-scenario') as HTMLSelectElement | null;
+	const delaySelect = document.getElementById('api-delay') as HTMLSelectElement | null;
+	const reqBodyInput = document.getElementById('api-req-body') as HTMLTextAreaElement | null;
+	const testerForm = document.getElementById('api-tester-form') as HTMLFormElement | null;
+	const liveStatus = document.getElementById('api-live-status');
+	const statusBadge = document.getElementById('api-status-badge');
+	const timeBadge = document.getElementById('api-res-time');
+	const modeBadge = document.getElementById('api-mode-badge');
+	const resHeadersEl = document.getElementById('api-res-headers');
+	const resBodyEl = document.getElementById('api-res-body');
+	const copyResBtn = document.getElementById('copy-res-btn') as HTMLButtonElement | null;
+
+	const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
+	const tabPanel = document.getElementById('tab-panel-code');
+	const codeLangLabel = document.getElementById('codegen-lang-label');
+	const codeOutput = document.querySelector<HTMLElement>('#codegen-output code');
+	const copyCodeBtn = document.getElementById('copy-codegen-btn') as HTMLButtonElement | null;
+	const copyCodeLive = document.getElementById('copy-codegen-live');
+
+	let activeTab: 'curl' | 'restassured' | 'playwright' = 'curl';
+
+	const SCENARIO_META: Record<
+		string,
+		{
+			method: string;
+			path: string;
+			status: number;
+			statusText: string;
+			defaultBody: string;
+			mockResponse: unknown;
+		}
+	> = {
+		'sim:post-201': {
+			method: 'POST',
+			path: '/api/users',
+			status: 201,
+			statusText: 'Created',
+			defaultBody: JSON.stringify(
+				{ name: 'Rohan Verma', role: 'SDET II', email: 'rohan@sdettesting.example', active: true },
+				null,
+				2,
+			),
+			mockResponse: { id: 7, createdAt: '2026-12-31T18:00:00Z' },
+		},
+		'sim:put-200': {
+			method: 'PUT',
+			path: '/api/users/1',
+			status: 200,
+			statusText: 'OK',
+			defaultBody: JSON.stringify(
+				{
+					id: 1,
+					name: 'Aarav Sharma',
+					role: 'Principal SDET',
+					email: 'aarav.sharma@sdettesting.example',
+					active: true,
+				},
+				null,
+				2,
+			),
+			mockResponse: { id: 1, updated: true, mode: 'full-replace' },
+		},
+		'sim:patch-200': {
+			method: 'PATCH',
+			path: '/api/users/1',
+			status: 200,
+			statusText: 'OK',
+			defaultBody: JSON.stringify({ role: 'Staff SDET', active: true }, null, 2),
+			mockResponse: { id: 1, updated: true, mode: 'partial-patch' },
+		},
+		'sim:delete-204': {
+			method: 'DELETE',
+			path: '/api/users/1',
+			status: 204,
+			statusText: 'No Content',
+			defaultBody: '',
+			mockResponse: null,
+		},
+		'sim:err-400': {
+			method: 'POST',
+			path: '/api/users',
+			status: 400,
+			statusText: 'Bad Request',
+			defaultBody: JSON.stringify({ name: '', email: 'not-an-email' }, null, 2),
+			mockResponse: {
+				error: 'VALIDATION_ERROR',
+				status: 400,
+				details: [
+					{ field: 'name', message: 'name must not be blank' },
+					{ field: 'email', message: 'email must be a valid address' },
+				],
+			},
+		},
+		'sim:err-401': {
+			method: 'GET',
+			path: '/api/admin',
+			status: 401,
+			statusText: 'Unauthorized',
+			defaultBody: '',
+			mockResponse: {
+				error: 'UNAUTHORIZED',
+				status: 401,
+				message: 'Missing or expired Bearer access token.',
+			},
+		},
+		'sim:err-403': {
+			method: 'DELETE',
+			path: '/api/orders/99',
+			status: 403,
+			statusText: 'Forbidden',
+			defaultBody: '',
+			mockResponse: {
+				error: 'FORBIDDEN',
+				status: 403,
+				message: 'Role "qa-viewer" lacks permission to delete orders.',
+			},
+		},
+		'sim:err-404': {
+			method: 'GET',
+			path: '/api/users/999',
+			status: 404,
+			statusText: 'Not Found',
+			defaultBody: '',
+			mockResponse: {
+				error: 'NOT_FOUND',
+				status: 404,
+				message: 'User with id 999 was not found.',
+			},
+		},
+		'sim:err-500': {
+			method: 'GET',
+			path: '/api/health',
+			status: 500,
+			statusText: 'Internal Server Error',
+			defaultBody: '',
+			mockResponse: {
+				error: 'INTERNAL_SERVER_ERROR',
+				status: 500,
+				message: 'Simulated upstream database timeout.',
+			},
+		},
+	};
+
+	function getCurrentRequestSpec() {
+		const scenario = scenarioSelect?.value || 'live:/api/users.json';
+		const method = methodSelect?.value || 'GET';
+		const body = (reqBodyInput?.value || '').trim();
+		const path = scenario.startsWith('live:')
+			? scenario.slice(5)
+			: SCENARIO_META[scenario]?.path || '/api/users.json';
+		const isLive = scenario.startsWith('live:') && method === 'GET';
+		const fullUrl = `https://sdettesting.com${path}`;
+		return { scenario, method, path, fullUrl, body, isLive };
+	}
+
+	function renderCodegen() {
+		if (!codeOutput || !codeLangLabel) return;
+		const { method, path, fullUrl, body } = getCurrentRequestSpec();
+		const hasBody = ['POST', 'PUT', 'PATCH'].includes(method) && body.length > 0;
+		const escapedBodySingle = body.replace(/'/g, "'\\''");
+		const escapedBodyJava = body.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+
+		if (activeTab === 'curl') {
+			codeLangLabel.textContent = 'CURL';
+			const lines = [`curl -i -X ${method} "${fullUrl}"`];
+			lines.push('  -H "Accept: application/json"');
+			if (hasBody) {
+				lines.push('  -H "Content-Type: application/json"');
+				lines.push(`  -d '${escapedBodySingle}'`);
+			}
+			codeOutput.textContent = lines.join(' \\\n');
+		} else if (activeTab === 'restassured') {
+			codeLangLabel.textContent = 'JAVA (REST ASSURED)';
+			const bodyLine = hasBody ? `\n    .body("${escapedBodyJava}")` : '';
+			codeOutput.textContent = `given()
+    .baseUri("https://sdettesting.com")
+    .contentType(ContentType.JSON)${bodyLine}
+.when()
+    .${method.toLowerCase()}("${path}")
+.then()
+    .log().ifValidationFails()
+    .statusCode(${getExpectedStatusCode()});`;
+		} else {
+			codeLangLabel.textContent = 'TS (PLAYWRIGHT API)';
+			const optBlock = hasBody
+				? `, {\n  data: ${body}\n}`
+				: '';
+			codeOutput.textContent = `const response = await request.${method.toLowerCase()}('${fullUrl}'${optBlock});
+expect(response.status()).toBe(${getExpectedStatusCode()});
+${getExpectedStatusCode() === 204 ? '// 204 No Content has an empty body' : 'const json = await response.json();\nexpect(json).toBeTruthy();'}`;
+		}
+	}
+
+	function getExpectedStatusCode(): number {
+		const { scenario, method } = getCurrentRequestSpec();
+		if (scenario.startsWith('live:')) {
+			if (method === 'GET') return 200;
+			if (method === 'POST') return 201;
+			if (method === 'DELETE') return 204;
+			return 200;
+		}
+		return SCENARIO_META[scenario]?.status ?? 200;
+	}
+
+	function syncScenarioSelection() {
+		const val = scenarioSelect?.value || 'live:/api/users.json';
+		if (val.startsWith('live:')) {
+			if (methodSelect) methodSelect.value = 'GET';
+			if (reqBodyInput) reqBodyInput.value = '';
+		} else {
+			const meta = SCENARIO_META[val];
+			if (meta) {
+				if (methodSelect) methodSelect.value = meta.method;
+				if (reqBodyInput) reqBodyInput.value = meta.defaultBody;
+			}
+		}
+		renderCodegen();
+	}
+
+	function applyStatusBadge(code: number, label: string) {
+		if (!statusBadge) return;
+		statusBadge.textContent = `Status: ${code} ${label}`;
+		statusBadge.className = 'status-badge mono';
+		if (code >= 200 && code < 300) statusBadge.classList.add('status-2xx');
+		else if (code >= 400 && code < 500) statusBadge.classList.add('status-4xx');
+		else statusBadge.classList.add('status-5xx');
+	}
+
+	async function executeRequest() {
+		const { scenario, method, path, body, isLive } = getCurrentRequestSpec();
+		const delayMs = Number(delaySelect?.value || '0');
+		if (liveStatus) liveStatus.textContent = 'Sending request...';
+
+		const started = performance.now();
+		if (delayMs > 0) {
+			await new Promise((r) => window.setTimeout(r, delayMs));
+		}
+
+		if (isLive) {
+			try {
+				const res = await fetch(path, { headers: { Accept: 'application/json' } });
+				const elapsed = Math.round(performance.now() - started);
+				const json = await res.json();
+				applyStatusBadge(res.status, res.statusText || 'OK');
+				if (timeBadge) timeBadge.textContent = `Time: ${elapsed} ms`;
+				if (modeBadge) modeBadge.textContent = 'Live Network Fetch';
+				if (resHeadersEl) {
+					resHeadersEl.textContent = [
+						`HTTP/1.1 ${res.status} ${res.statusText || 'OK'}`,
+						`Content-Type: ${res.headers.get('content-type') || 'application/json; charset=utf-8'}`,
+						`Access-Control-Allow-Origin: *`,
+					].join('\n');
+				}
+				if (resBodyEl) resBodyEl.textContent = JSON.stringify(json, null, 2);
+				if (liveStatus) {
+					liveStatus.textContent = `Received live ${res.status} response from ${path} in ${elapsed} ms.`;
+				}
+			} catch (err) {
+				const elapsed = Math.round(performance.now() - started);
+				applyStatusBadge(500, 'Fetch Error');
+				if (timeBadge) timeBadge.textContent = `Time: ${elapsed} ms`;
+				if (resBodyEl) {
+					resBodyEl.textContent = JSON.stringify(
+						{ error: 'FETCH_ERROR', message: err instanceof Error ? err.message : 'Request failed' },
+						null,
+						2,
+					);
+				}
+				if (liveStatus) liveStatus.textContent = 'Live fetch failed.';
+			}
+			return;
+		}
+
+		// Simulated non-GET or error status response
+		let parsedReq: Record<string, unknown> | null = null;
+		if (['POST', 'PUT', 'PATCH'].includes(method) && body) {
+			try {
+				parsedReq = JSON.parse(body);
+			} catch {
+				const elapsed = Math.round(performance.now() - started);
+				applyStatusBadge(400, 'Invalid JSON Body');
+				if (timeBadge) timeBadge.textContent = `Time: ${elapsed} ms`;
+				if (modeBadge) modeBadge.textContent = 'Simulated Response';
+				if (resBodyEl) {
+					resBodyEl.textContent = JSON.stringify(
+						{ error: 'INVALID_JSON', message: 'Request body must be valid JSON.' },
+						null,
+						2,
+					);
+				}
+				if (liveStatus) liveStatus.textContent = 'Returned 400 Invalid JSON Body.';
+				return;
+			}
+		}
+
+		const meta = SCENARIO_META[scenario];
+		const statusCode = meta ? meta.status : getExpectedStatusCode();
+		const statusText =
+			meta?.statusText || (statusCode === 201 ? 'Created' : statusCode === 204 ? 'No Content' : 'OK');
+		let payload: unknown = null;
+
+		if (statusCode === 204) {
+			payload = null;
+		} else if (meta && statusCode >= 400) {
+			payload = meta.mockResponse;
+		} else {
+			payload = {
+				...(parsedReq || {}),
+				...(typeof meta?.mockResponse === 'object' && meta.mockResponse ? meta.mockResponse : {}),
+				simulated: true,
+				method,
+				path,
+			};
+		}
+
+		const elapsed = Math.round(performance.now() - started);
+		applyStatusBadge(statusCode, statusText);
+		if (timeBadge) timeBadge.textContent = `Time: ${elapsed} ms`;
+		if (modeBadge) modeBadge.textContent = 'Simulated Response';
+		if (resHeadersEl) {
+			resHeadersEl.textContent = [
+				`HTTP/1.1 ${statusCode} ${statusText}`,
+				'Content-Type: application/json; charset=utf-8',
+				'X-Sandbox-Mode: simulated',
+			].join('\n');
+		}
+		if (resBodyEl) {
+			resBodyEl.textContent = payload === null ? '(204 No Content — empty body)' : JSON.stringify(payload, null, 2);
+		}
+		if (liveStatus) {
+			liveStatus.textContent = `Simulated ${statusCode} ${statusText} response for ${method} ${path} in ${elapsed} ms.`;
+		}
+	}
+
+	scenarioSelect?.addEventListener('change', syncScenarioSelection);
+	methodSelect?.addEventListener('change', renderCodegen);
+	reqBodyInput?.addEventListener('input', renderCodegen);
+
+	testerForm?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		executeRequest();
+	});
+
+	// Load in Tester buttons
+	document.querySelectorAll<HTMLButtonElement>('.load-ep-btn').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const targetPath = btn.dataset.path;
+			if (!targetPath || !scenarioSelect) return;
+			scenarioSelect.value = `live:${targetPath}`;
+			syncScenarioSelection();
+			executeRequest();
+			document.getElementById('tester-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		});
+	});
+
+	// Copy URL buttons
+	document.querySelectorAll<HTMLButtonElement>('.copy-url-btn').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			const url = btn.dataset.url || '';
+			const live = btn.parentElement?.querySelector('.copy-url-live');
+			try {
+				await navigator.clipboard.writeText(url);
+				btn.textContent = 'Copied';
+				if (live) live.textContent = `Copied ${url} to clipboard.`;
+				window.setTimeout(() => {
+					btn.textContent = 'Copy URL';
+					if (live) live.textContent = '';
+				}, 2000);
+			} catch {}
+		});
+	});
+
+	// Copy Response button
+	copyResBtn?.addEventListener('click', async () => {
+		const text = resBodyEl?.textContent || '';
+		if (!text) return;
+		try {
+			await navigator.clipboard.writeText(text);
+			copyResBtn.textContent = 'Copied';
+			window.setTimeout(() => {
+				copyResBtn.textContent = 'Copy Response';
+			}, 2000);
+		} catch {}
+	});
+
+	// Accessible Tabs with ArrowLeft / ArrowRight navigation
+	function selectTab(lang: 'curl' | 'restassured' | 'playwright', focusTab = false) {
+		activeTab = lang;
+		tabBtns.forEach((btn) => {
+			const isSelected = btn.dataset.lang === lang;
+			btn.setAttribute('aria-selected', String(isSelected));
+			btn.tabIndex = isSelected ? 0 : -1;
+			if (isSelected) {
+				tabPanel?.setAttribute('aria-labelledby', btn.id);
+				if (focusTab) btn.focus();
+			}
+		});
+		renderCodegen();
+	}
+
+	tabBtns.forEach((btn, idx) => {
+		btn.addEventListener('click', () => {
+			const lang = (btn.dataset.lang || 'curl') as 'curl' | 'restassured' | 'playwright';
+			selectTab(lang);
+		});
+		btn.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+				event.preventDefault();
+				const nextIdx =
+					event.key === 'ArrowRight'
+						? (idx + 1) % tabBtns.length
+						: (idx - 1 + tabBtns.length) % tabBtns.length;
+				const nextLang = (tabBtns[nextIdx].dataset.lang || 'curl') as 'curl' | 'restassured' | 'playwright';
+				selectTab(nextLang, true);
+			}
+		});
+	});
+
+	copyCodeBtn?.addEventListener('click', async () => {
+		const text = codeOutput?.textContent || '';
+		if (!text) return;
+		try {
+			await navigator.clipboard.writeText(text);
+			copyCodeBtn.textContent = 'Copied';
+			copyCodeBtn.dataset.copied = 'true';
+			if (copyCodeLive) copyCodeLive.textContent = 'Copied client code to clipboard.';
+			window.setTimeout(() => {
+				copyCodeBtn.textContent = 'Copy';
+				delete copyCodeBtn.dataset.copied;
+				if (copyCodeLive) copyCodeLive.textContent = '';
+			}, 2000);
+		} catch {}
+	});
+
+	renderCodegen();
+</script>

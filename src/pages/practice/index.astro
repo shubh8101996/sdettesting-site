@@ -29,6 +29,14 @@ const initialRows = [
 				alerts, Shadow DOM, and iframe handling. Every control exposes clean labels and stable{' '}
 				<code class="mono">data-testid</code> attributes.
 			</p>
+
+			<nav class="lab-switcher" aria-label="Practice labs navigation">
+				<a href="/practice/" class="lab-tab active" aria-current="page">
+					UI Automation Sandbox
+				</a>
+				<a href="/practice/a11y/" class="lab-tab">WCAG Accessibility Lab</a>
+				<a href="/api-sandbox/" class="lab-tab">REST API Sandbox</a>
+			</nav>
 		</div>
 	</section>
 
@@ -577,9 +585,39 @@ const initialRows = [
 	}
 
 	.page-lead {
-		margin: 0;
+		margin: 0 0 1.25rem;
 		color: var(--text-muted);
 		max-width: 66ch;
+	}
+
+	.lab-switcher {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.lab-tab {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.45rem 0.9rem;
+		border-radius: 8px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+
+	.lab-tab:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+	}
+
+	.lab-tab.active {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
 	}
 
 	.playground-stack {

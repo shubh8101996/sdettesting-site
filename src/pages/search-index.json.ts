@@ -40,6 +40,22 @@ const CORE_PAGES: SearchIndexItem[] = [
 			'Interactive web tables, static & dynamic dropdowns, alerts, explicit wait loaders, modals, Shadow DOM, and iframes.',
 	},
 	{
+		title: 'WCAG 2.1 AA Accessibility Bug Hunt Lab',
+		url: '/practice/a11y/',
+		type: 'Page',
+		category: 'Accessibility Lab',
+		description:
+			'Audit 6 realistic WCAG 2.1 AA bugs (alt text, table headers, contrast, keyboard, labels, focus) with NVDA and axe DevTools.',
+	},
+	{
+		title: 'Mock REST API Sandbox & Live JSON Endpoints',
+		url: '/api-sandbox/',
+		type: 'Page',
+		category: 'API Sandbox',
+		description:
+			'Live static JSON GET endpoints (/api/users.json, orders.json, products.json) plus Postman, REST Assured & Playwright code generator.',
+	},
+	{
 		title: 'SDET QA Notes & Resource Hub',
 		url: '/notes/',
 		type: 'Page',

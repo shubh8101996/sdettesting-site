@@ -1,0 +1,39 @@
+{
+  "orderId": "ORD-2026-8841",
+  "status": "confirmed",
+  "currency": "USD",
+  "createdAt": "2026-12-30T14:22:10Z",
+  "customer": {
+    "id": 1,
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@sdettesting.example",
+    "tier": "enterprise"
+  },
+  "items": [
+    {
+      "lineId": 1,
+      "sku": "QA-SEL-401",
+      "title": "Selenium 4 WebDriver Mastery Handbook",
+      "qty": 2,
+      "unitPrice": 29.00
+    },
+    {
+      "lineId": 2,
+      "sku": "QA-PW-202",
+      "title": "Playwright End-to-End Automation Kit",
+      "qty": 1,
+      "unitPrice": 34.50
+    }
+  ],
+  "shipping": {
+    "method": "digital-instant",
+    "cost": 0.00,
+    "delivered": true
+  },
+  "payment": {
+    "method": "card",
+    "last4": "4242",
+    "authorized": true
+  },
+  "total": 92.50
+}

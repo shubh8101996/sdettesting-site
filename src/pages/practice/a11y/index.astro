@@ -1,0 +1,864 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+interface A11yBugChallenge {
+	id: string;
+	number: number;
+	title: string;
+	criterion: string;
+	level: 'A' | 'AA';
+	tip: string;
+	impact: string;
+	fixedCode: string;
+}
+
+const CHALLENGES: A11yBugChallenge[] = [
+	{
+		id: 'a11y-non-text',
+		number: 1,
+		title: 'Informative Status Graphic Missing Alt Text',
+		criterion: 'WCAG 1.1.1 Non-text Content',
+		level: 'A',
+		tip: 'Inspect the status icon with axe DevTools or navigate to it with NVDA/VoiceOver Browse Mode—listen to whether the meaning ("Pass") is announced.',
+		impact:
+			'Screen readers either skip the <img> or read the raw image filename/URI, leaving blind engineers unable to tell whether the build passed or failed. Flagged by axe-core rule "image-alt".',
+		fixedCode: `<div class="build-status">
+  <span>CI Pipeline Status:</span>
+  <img
+    src="/icons/build-pass.svg"
+    alt="Passed — 42 of 42 tests green"
+    width="24"
+    height="24"
+  />
+</div>`,
+	},
+	{
+		id: 'a11y-table-headers',
+		number: 2,
+		title: 'Data Table Styled Without Semantic Headers or Caption',
+		criterion: 'WCAG 1.3.1 Info & Relationships',
+		level: 'A',
+		tip: 'In NVDA, enter the specimen table and press Ctrl + Alt + ArrowRight / ArrowDown to verify whether column and row headers are announced per cell.',
+		impact:
+			'Using <td> cells with bold CSS classes instead of <th scope="col">, <th scope="row">, and <caption> strips tabular relationships. Screen readers announce raw cell values with zero column context.',
+		fixedCode: `<table>
+  <caption>Automation Runner Feature Matrix</caption>
+  <thead>
+    <tr>
+      <th scope="col">Capability</th>
+      <th scope="col">Selenium 4</th>
+      <th scope="col">Playwright</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Auto-Wait</th>
+      <td>Manual WebDriverWait</td>
+      <td>Built-in actionability</td>
+    </tr>
+  </tbody>
+</table>`,
+	},
+	{
+		id: 'a11y-contrast',
+		number: 3,
+		title: 'Insufficient Text & Button Color Contrast',
+		criterion: 'WCAG 1.4.3 Contrast (Minimum)',
+		level: 'AA',
+		tip: 'Inspect the specimen text and button colors with DevTools Contrast Checker or axe DevTools ("color-contrast" rule).',
+		impact:
+			'Light slate text (#94A3B8) on #F1F5F9 yields ~2.4:1 and white text on #CBD5E1 yields ~1.5:1—well below WCAG 2.1 AA’s 4.5:1 minimum for normal text, making content unreadable in glare or for low-vision users.',
+		fixedCode: `/* Compliant Light Theme Tokens (>= 4.5:1) */
+.status-card {
+  background: #ffffff;
+  color: #0f172a;          /* ~17.8:1 */
+}
+.status-note {
+  color: #475569;          /* ~7.5:1 */
+}
+.btn-action {
+  background: #0f4c81;
+  color: #ffffff;          /* ~8.6:1 */
+}`,
+	},
+	{
+		id: 'a11y-keyboard-div',
+		number: 4,
+		title: 'Non-Focusable Clickable <div> Control',
+		criterion: 'WCAG 2.1.1 Keyboard',
+		level: 'A',
+		tip: 'Click inside the heading above Specimen 4 and press Tab—notice the "Run Smoke Suite" control is skipped completely and cannot be triggered with Enter or Space.',
+		impact:
+			'A <div> with only an onclick handler has no keyboard focusability, no button role for assistive tech, and no Enter/Space activation. Automated click() works in Selenium, hiding a severe blocker for keyboard users.',
+		fixedCode: `<button
+  type="button"
+  class="btn btn-primary"
+  onclick="runSmokeSuite()"
+>
+  Run Smoke Suite
+</button>`,
+	},
+	{
+		id: 'a11y-missing-label',
+		number: 5,
+		title: 'Input Relying on Placeholder Without <label>',
+		criterion: 'WCAG 3.3.2 Labels or Instructions',
+		level: 'A',
+		tip: 'Tab into the Specimen 5 input or run Playwright page.getByLabel("Project API Key")—neither screen readers nor label-based locators can find a name.',
+		impact:
+			'Placeholders vanish as soon as typing begins and are not reliable accessible names. Screen readers announce only "edit text", and axe-core flags "label" as a critical violation.',
+		fixedCode: `<label for="project-api-key">Project API Key (required)</label>
+<input
+  id="project-api-key"
+  type="text"
+  required
+  aria-describedby="project-api-hint"
+/>
+<p id="project-api-hint">
+  Enter the 32-character token from project settings.
+</p>`,
+	},
+	{
+		id: 'a11y-focus-border',
+		number: 6,
+		title: 'Low Boundary Contrast & Suppressed Focus Ring',
+		criterion: 'WCAG 1.4.11 Non-text Contrast & 2.4.7 Focus Visible',
+		level: 'AA',
+		tip: 'Press Tab into the Specimen 6 input and button—watch carefully to see if you can visually tell which element currently holds keyboard focus.',
+		impact:
+			'Using a faint border (#E2E8F0 on #FFFFFF = ~1.2:1) fails 1.4.11’s 3:1 UI component contrast requirement, and setting outline: none on :focus destroys keyboard orientation (2.4.7).',
+		fixedCode: `.accessible-input {
+  border: 1.5px solid #64748b; /* ~4.7:1 vs white (>= 3:1) */
+}
+.accessible-input:focus-visible,
+.accessible-btn:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}`,
+	},
+];
+
+const passIconDataUri =
+	"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23065F46'/%3E%3Cpath d='M7.5 12.5L10.5 15.5L16.5 9.5' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+---
+
+<BaseLayout
+	title="WCAG 2.1 AA Accessibility Bug Hunt Lab | SDET Testing"
+	description="Practice auditing 6 real WCAG 2.1 AA accessibility defects—alt text, table headers, color contrast, keyboard access, labels, and focus visibility—with NVDA, keyboard, and axe DevTools."
+	canonicalPath="/practice/a11y/"
+>
+	<section class="page-header">
+		<div class="container">
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li><a href="/practice/">Practice</a></li>
+					<li aria-current="page">Accessibility Bug Hunt</li>
+				</ol>
+			</nav>
+			<h1>WCAG 2.1 AA Accessibility Bug Hunt Lab</h1>
+			<p class="page-lead">
+				Audit 6 isolated UI specimens containing intentional accessibility defects using Tab
+				navigation, NVDA/VoiceOver, or axe DevTools. Outer page controls remain strictly WCAG 2.1 AA
+				compliant in both themes.
+			</p>
+
+			<nav class="lab-switcher" aria-label="Practice labs navigation">
+				<a href="/practice/" class="lab-tab">UI Automation Sandbox</a>
+				<a href="/practice/a11y/" class="lab-tab active" aria-current="page">
+					WCAG Accessibility Lab
+				</a>
+				<a href="/api-sandbox/" class="lab-tab">REST API Sandbox</a>
+			</nav>
+		</div>
+	</section>
+
+	<section class="container a11y-shell">
+		<!-- Audit Progress Bar -->
+		<div class="progress-panel card">
+			<div class="progress-top">
+				<div>
+					<h2 class="progress-heading">Audit Progress</h2>
+					<p id="a11y-progress-text" class="progress-text mono" aria-live="polite">
+						0 / {CHALLENGES.length} Bugs Audited
+					</p>
+				</div>
+				<button type="button" id="a11y-reset-btn" class="btn btn-secondary btn-sm">
+					Reset Progress
+				</button>
+			</div>
+			<div class="progress-track" aria-hidden="true">
+				<div id="a11y-progress-fill" class="progress-fill" style="width: 0%;"></div>
+			</div>
+		</div>
+
+		<!-- 6 Bug Hunt Challenges -->
+		<div class="challenges-stack">
+			{
+				CHALLENGES.map((bug) => (
+					<article class="bug-card card" aria-labelledby={`bug-title-${bug.id}`}>
+						<header class="bug-card-header">
+							<div class="bug-title-group">
+								<span class="mono bug-num">Challenge #{bug.number}</span>
+								<h2 id={`bug-title-${bug.id}`} class="bug-title">
+									{bug.title}
+								</h2>
+							</div>
+
+							<label class="found-checkbox-label" for={`found-${bug.id}`}>
+								<input
+									type="checkbox"
+									id={`found-${bug.id}`}
+									class="found-checkbox"
+									data-bug-id={bug.id}
+								/>
+								<span>Found It</span>
+							</label>
+						</header>
+
+						<!-- Intentional Defect Specimen Box -->
+						<div class="specimen-wrapper">
+							<p class="specimen-tag mono">
+								Bug Specimen #{bug.number} (Contains intentional defect)
+							</p>
+
+							<div class="a11y-specimen" data-specimen-id={bug.id}>
+								{bug.id === 'a11y-non-text' && (
+									<div class="sp-inline-row">
+										<span class="sp-text">Nightly Regression Pipeline:</span>
+										{/* Intentional 1.1.1 defect: informative <img> missing alt attribute */}
+										<img src={passIconDataUri} width="26" height="26" />
+									</div>
+								)}
+
+								{bug.id === 'a11y-table-headers' && (
+									<div class="sp-table-wrap">
+										{/* Intentional 1.3.1 defect: no <caption>, no <thead>, uses <td> instead of <th scope> */}
+										<table class="sp-table">
+											<tbody>
+												<tr>
+													<td class="sp-fake-th">Capability</td>
+													<td class="sp-fake-th">Selenium 4</td>
+													<td class="sp-fake-th">Playwright</td>
+												</tr>
+												<tr>
+													<td class="sp-fake-row-th">Auto-Wait</td>
+													<td>Manual WebDriverWait</td>
+													<td>Built-in actionability</td>
+												</tr>
+												<tr>
+													<td class="sp-fake-row-th">Shadow DOM</td>
+													<td>getShadowRoot()</td>
+													<td>Automatic piercing</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								)}
+
+								{bug.id === 'a11y-contrast' && (
+									/* Intentional 1.4.3 defect: low contrast text and button inside specimen */
+									<div class="sp-contrast-box">
+										<p class="sp-low-contrast-title">Test Run Summary (v2.4)</p>
+										<p class="sp-low-contrast-copy">
+											Last suite finished in 42s with 3 flaky retries detected across Chrome.
+										</p>
+										<button type="button" class="sp-low-contrast-btn">
+											Download Logs
+										</button>
+									</div>
+								)}
+
+								{bug.id === 'a11y-keyboard-div' && (
+									/* Intentional 2.1.1 defect: clickable <div> without tabindex, role, or key handler */
+									<div class="sp-inline-row">
+										<div
+											class="sp-fake-div-btn"
+											onclick="document.getElementById('sp-div-output').textContent = 'Smoke suite triggered by mouse click.';"
+										>
+											Run Smoke Suite
+										</div>
+										<span id="sp-div-output" class="sp-note">
+											Try reaching that button with Tab only.
+										</span>
+									</div>
+								)}
+
+								{bug.id === 'a11y-missing-label' && (
+									/* Intentional 3.3.2 defect: placeholder-only input with no <label> or aria-label */
+									<div class="sp-form-row">
+										<input
+											type="text"
+											class="sp-placeholder-only"
+											placeholder="Enter Project API Key *"
+										/>
+										<button type="button" class="sp-clean-btn">
+											Verify Key
+										</button>
+									</div>
+								)}
+
+								{bug.id === 'a11y-focus-border' && (
+									/* Intentional 1.4.11 & 2.4.7 defect: faint border (<3:1) and outline: none on :focus */
+									<div class="sp-form-row sp-light-canvas">
+										<input
+											type="text"
+											class="sp-bad-focus-input"
+											aria-label="Filter test environment"
+											value="staging-eu"
+										/>
+										<button type="button" class="sp-bad-focus-btn">
+											Apply
+										</button>
+									</div>
+								)}
+							</div>
+						</div>
+
+						<p class="sr-tip">
+							<strong>Test with Keyboard / Screen Reader:</strong> {bug.tip}
+						</p>
+
+						<div class="reveal-actions">
+							<button
+								type="button"
+								class="btn btn-primary btn-sm reveal-fix-btn"
+								aria-expanded="false"
+								aria-controls={`fix-panel-${bug.id}`}
+							>
+								Reveal WCAG Bug &amp; Fix
+							</button>
+						</div>
+
+						<div id={`fix-panel-${bug.id}`} class="fix-panel" hidden>
+							<div class="fix-meta">
+								<span class="badge" data-tone="playwright">
+									{bug.criterion} (Level {bug.level})
+								</span>
+							</div>
+							<p class="fix-impact">
+								<strong>Why it fails (NVDA / axe impact):</strong> {bug.impact}
+							</p>
+							<div class="snippet-pane">
+								<div class="snippet-bar">
+									<span class="snippet-label">Fixed HTML / CSS</span>
+									<button
+										type="button"
+										class="copy-fix-btn"
+										aria-label={`Copy fixed code for challenge ${bug.number}`}
+									>
+										Copy
+									</button>
+									<span class="sr-only copy-live" aria-live="polite" />
+								</div>
+								<pre class="snippet-pre"><code>{bug.fixedCode}</code></pre>
+							</div>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-header {
+		padding-block: 2.25rem 2rem;
+		border-bottom: 1px solid var(--border);
+		background-color: var(--surface);
+	}
+
+	.breadcrumb ol {
+		list-style: none;
+		margin: 0 0 0.85rem;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '/';
+		margin-left: 0.45rem;
+		color: var(--border-strong);
+	}
+
+	.breadcrumb li[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.7rem, 3vw, 2.25rem);
+		letter-spacing: -0.02em;
+	}
+
+	.page-lead {
+		margin: 0 0 1.25rem;
+		color: var(--text-muted);
+		max-width: 68ch;
+	}
+
+	.lab-switcher {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.lab-tab {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.45rem 0.9rem;
+		border-radius: 8px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+
+	.lab-tab:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+	}
+
+	.lab-tab.active {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.a11y-shell {
+		padding-top: 2rem;
+	}
+
+	.progress-panel {
+		padding: 1.25rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.progress-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.85rem;
+		margin-bottom: 0.85rem;
+	}
+
+	.progress-heading {
+		margin: 0 0 0.2rem;
+		font-size: 1.05rem;
+	}
+
+	.progress-text {
+		margin: 0;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+
+	.progress-track {
+		width: 100%;
+		height: 9px;
+		border-radius: 999px;
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		overflow: hidden;
+	}
+
+	.progress-fill {
+		height: 100%;
+		background-color: var(--accent);
+		transition: width 0.2s ease;
+	}
+
+	.challenges-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 1.35rem;
+	}
+
+	.bug-card {
+		padding: 1.4rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.bug-card-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.85rem;
+	}
+
+	.bug-num {
+		display: inline-block;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--accent);
+		margin-bottom: 0.2rem;
+	}
+
+	.bug-title {
+		margin: 0;
+		font-size: 1.2rem;
+		line-height: 1.3;
+	}
+
+	.found-checkbox-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 0.75rem;
+		border-radius: 8px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface-alt);
+		font-size: 0.88rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.found-checkbox {
+		width: 18px;
+		height: 18px;
+		accent-color: var(--accent);
+		cursor: pointer;
+	}
+
+	.specimen-wrapper {
+		border: 1.5px dashed var(--border-strong);
+		border-radius: 9px;
+		padding: 0.9rem 1rem;
+		background-color: var(--surface-alt);
+	}
+
+	.specimen-tag {
+		margin: 0 0 0.65rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--text-muted);
+	}
+
+	.a11y-specimen {
+		background-color: #ffffff;
+		color: #0f172a;
+		border: 1px solid #cbd5e1;
+		border-radius: 7px;
+		padding: 1rem;
+	}
+
+	/* Intentional Defect Specimen Styles (scoped strictly inside .a11y-specimen) */
+	.sp-inline-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.sp-text {
+		font-weight: 600;
+		color: #0f172a;
+	}
+
+	.sp-note {
+		font-size: 0.88rem;
+		color: #475569;
+	}
+
+	.sp-table-wrap {
+		overflow-x: auto;
+	}
+
+	.sp-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+		color: #0f172a;
+	}
+
+	.sp-table td {
+		border: 1px solid #cbd5e1;
+		padding: 0.5rem 0.7rem;
+	}
+
+	.sp-fake-th {
+		background-color: #e2e8f0;
+		font-weight: 700;
+	}
+
+	.sp-fake-row-th {
+		font-weight: 600;
+		background-color: #f8fafc;
+	}
+
+	.sp-contrast-box {
+		background-color: #f1f5f9;
+		padding: 0.9rem;
+		border-radius: 6px;
+	}
+
+	.sp-low-contrast-title {
+		margin: 0 0 0.25rem;
+		font-weight: 700;
+		color: #94a3b8;
+	}
+
+	.sp-low-contrast-copy {
+		margin: 0 0 0.75rem;
+		font-size: 0.9rem;
+		color: #94a3b8;
+	}
+
+	.sp-low-contrast-btn {
+		border: 0;
+		padding: 0.45rem 0.85rem;
+		border-radius: 6px;
+		background-color: #cbd5e1;
+		color: #ffffff;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.sp-fake-div-btn {
+		display: inline-block;
+		padding: 0.45rem 0.9rem;
+		border-radius: 7px;
+		background-color: #0f4c81;
+		color: #ffffff;
+		font-weight: 600;
+		font-size: 0.9rem;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.sp-form-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+
+	.sp-placeholder-only {
+		flex: 1 1 220px;
+		padding: 0.5rem 0.75rem;
+		border: 1.5px solid #64748b;
+		border-radius: 6px;
+		font-size: 0.92rem;
+		background-color: #ffffff;
+		color: #0f172a;
+	}
+
+	.sp-clean-btn {
+		padding: 0.5rem 0.9rem;
+		border-radius: 6px;
+		border: 1.5px solid #0f4c81;
+		background-color: #0f4c81;
+		color: #ffffff;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.sp-light-canvas {
+		background-color: #ffffff;
+	}
+
+	.sp-bad-focus-input {
+		flex: 1 1 200px;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid #e2e8f0;
+		border-radius: 6px;
+		background-color: #ffffff;
+		color: #0f172a;
+		font-size: 0.92rem;
+	}
+
+	.sp-bad-focus-input:focus {
+		outline: none;
+	}
+
+	.sp-bad-focus-btn {
+		padding: 0.5rem 0.9rem;
+		border: 1px solid #e2e8f0;
+		border-radius: 6px;
+		background-color: #f8fafc;
+		color: #0f172a;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.sp-bad-focus-btn:focus {
+		outline: none;
+	}
+
+	.sr-tip {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--text-muted);
+	}
+
+	.fix-panel {
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.fix-panel[hidden] {
+		display: none;
+	}
+
+	.fix-impact {
+		margin: 0;
+		font-size: 0.94rem;
+		line-height: 1.6;
+	}
+
+	.snippet-pane {
+		border-radius: 9px;
+		overflow: hidden;
+		border: 1px solid var(--code-border);
+		background-color: #24292e;
+	}
+
+	.snippet-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.45rem 0.85rem;
+		background-color: var(--code-header-bg);
+		border-bottom: 1px solid var(--code-border);
+		color: var(--code-header-fg);
+	}
+
+	.snippet-label {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: #f1f5f9;
+	}
+
+	.copy-fix-btn {
+		appearance: none;
+		background: #2d3748;
+		color: #f8fafc;
+		border: 1px solid #64748b;
+		border-radius: 6px;
+		padding: 0.22rem 0.65rem;
+		font-family: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.copy-fix-btn[data-copied='true'] {
+		background: #065f46;
+		border-color: #34d399;
+		color: #ffffff;
+	}
+
+	.snippet-pre {
+		margin: 0;
+		padding: 0.9rem 1rem;
+		overflow-x: auto;
+		color: #e2e8f0;
+		font-size: 0.84rem;
+		line-height: 1.55;
+	}
+</style>
+
+<script>
+	const STORAGE_KEY = 'sdet-a11y-lab-progress';
+	const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.found-checkbox'));
+	const progressText = document.getElementById('a11y-progress-text');
+	const progressFill = document.getElementById('a11y-progress-fill');
+	const resetBtn = document.getElementById('a11y-reset-btn');
+
+	let saved: Record<string, boolean> = {};
+	try {
+		const raw = localStorage.getItem(STORAGE_KEY);
+		if (raw) saved = JSON.parse(raw) || {};
+	} catch {}
+
+	function syncProgress() {
+		let checked = 0;
+		checkboxes.forEach((cb) => {
+			const id = cb.dataset.bugId || '';
+			cb.checked = Boolean(saved[id]);
+			if (cb.checked) checked++;
+		});
+		if (progressText) {
+			progressText.textContent = `${checked} / ${checkboxes.length} Bugs Audited`;
+		}
+		if (progressFill) {
+			const pct = checkboxes.length ? Math.round((checked / checkboxes.length) * 100) : 0;
+			progressFill.style.width = `${pct}%`;
+		}
+	}
+
+	checkboxes.forEach((cb) => {
+		cb.addEventListener('change', () => {
+			const id = cb.dataset.bugId || '';
+			if (!id) return;
+			if (cb.checked) saved[id] = true;
+			else delete saved[id];
+			try {
+				localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+			} catch {}
+			syncProgress();
+		});
+	});
+
+	resetBtn?.addEventListener('click', () => {
+		saved = {};
+		try {
+			localStorage.removeItem(STORAGE_KEY);
+		} catch {}
+		syncProgress();
+	});
+
+	document.querySelectorAll<HTMLButtonElement>('.reveal-fix-btn').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const panelId = btn.getAttribute('aria-controls');
+			const panel = panelId ? document.getElementById(panelId) : null;
+			if (!panel) return;
+			const isOpen = btn.getAttribute('aria-expanded') === 'true';
+			btn.setAttribute('aria-expanded', String(!isOpen));
+			panel.hidden = isOpen;
+			btn.textContent = isOpen ? 'Reveal WCAG Bug & Fix' : 'Hide WCAG Bug & Fix';
+		});
+	});
+
+	document.querySelectorAll<HTMLButtonElement>('.copy-fix-btn').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			const pane = btn.closest('.snippet-pane');
+			const codeEl = pane?.querySelector('pre code');
+			const liveEl = pane?.querySelector('.copy-live');
+			const text = codeEl?.textContent ?? '';
+			if (!text) return;
+
+			try {
+				await navigator.clipboard.writeText(text);
+				btn.textContent = 'Copied';
+				btn.dataset.copied = 'true';
+				if (liveEl) liveEl.textContent = 'Copied fixed snippet to clipboard.';
+				window.setTimeout(() => {
+					btn.textContent = 'Copy';
+					delete btn.dataset.copied;
+					if (liveEl) liveEl.textContent = '';
+				}, 2000);
+			} catch {
+				btn.textContent = 'Copy failed';
+				if (liveEl) liveEl.textContent = 'Copy failed. Select and copy manually.';
+			}
+		});
+	});
+
+	syncProgress();
+</script>

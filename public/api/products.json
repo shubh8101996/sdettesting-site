@@ -1,0 +1,50 @@
+[
+  {
+    "id": 101,
+    "sku": "QA-SEL-401",
+    "title": "Selenium 4 WebDriver Mastery Handbook",
+    "price": 29.00,
+    "inStock": true,
+    "category": "Selenium WebDriver"
+  },
+  {
+    "id": 102,
+    "sku": "QA-PW-202",
+    "title": "Playwright End-to-End Automation Kit",
+    "price": 34.50,
+    "inStock": true,
+    "category": "Playwright"
+  },
+  {
+    "id": 103,
+    "sku": "QA-API-305",
+    "title": "REST Assured & JSON Schema Workbook",
+    "price": 24.00,
+    "inStock": true,
+    "category": "API Testing"
+  },
+  {
+    "id": 104,
+    "sku": "QA-JAV-108",
+    "title": "Core Java Collections for SDET Interviews",
+    "price": 19.99,
+    "inStock": true,
+    "category": "Java"
+  },
+  {
+    "id": 105,
+    "sku": "QA-A11Y-501",
+    "title": "WCAG 2.1 AA Automated & Manual Audit Guide",
+    "price": 27.00,
+    "inStock": false,
+    "category": "Accessibility"
+  },
+  {
+    "id": 106,
+    "sku": "QA-CI-610",
+    "title": "Selenium Grid & Docker Parallel Runner Pack",
+    "price": 39.00,
+    "inStock": true,
+    "category": "DevOps & CI"
+  }
+]

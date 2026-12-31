@@ -1,0 +1,11 @@
+{
+  "id": 1,
+  "name": "Aarav Sharma",
+  "role": "Lead SDET",
+  "email": "aarav.sharma@sdettesting.example",
+  "active": true,
+  "skills": ["Selenium", "Java", "TestNG", "Playwright"],
+  "department": "Quality Engineering",
+  "location": "Bengaluru, IN",
+  "joinedAt": "2024-03-15T09:00:00Z"
+}
