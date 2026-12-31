@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShareButton from '../../components/ShareButton.astro';
 import {
 	CHEATSHEETS,
 	CHEAT_CATEGORIES,
@@ -40,11 +41,19 @@ const jsonLd = {
 					<li aria-current="page">Cheat Sheets</li>
 				</ol>
 			</nav>
-			<h1>Selenium, Playwright &amp; SDET Cheat Sheets</h1>
-			<p class="page-lead">
-				Copy-ready side-by-side Selenium (Java) vs. Playwright (JS/TS) commands alongside
-				Playwright CLI debugging flags, Maven/TestNG execution commands, and Git essentials.
-			</p>
+			<div class="header-title-row">
+				<div>
+					<h1>Selenium, Playwright &amp; SDET Cheat Sheets</h1>
+					<p class="page-lead">
+						Copy-ready side-by-side Selenium (Java) vs. Playwright (JS/TS) commands alongside
+						Playwright CLI debugging flags, Maven/TestNG execution commands, and Git essentials.
+					</p>
+				</div>
+				<ShareButton
+					title="Selenium, Playwright & SDET Cheat Sheets"
+					text="Copy-ready Selenium vs Playwright, CLI, Maven & Git commands"
+				/>
+			</div>
 		</div>
 	</section>
 
@@ -76,6 +85,15 @@ const jsonLd = {
 							</button>
 						))
 					}
+					<button
+						type="button"
+						class="filter-pill"
+						id="cheats-saved-pill"
+						data-category="__saved__"
+						aria-pressed="false"
+					>
+						Saved <span id="cheats-saved-count" class="pill-count mono">(0)</span>
+					</button>
 				</div>
 			</div>
 
@@ -107,13 +125,25 @@ const jsonLd = {
 							data-search={searchBlob}
 						>
 							<header class="cheat-header">
-								<div>
+								<div class="cheat-header-main">
 									<span class="badge" data-tone={entry.category === 'Selenium vs Playwright' ? 'selenium' : entry.category === 'Playwright CLI & Debugging' ? 'playwright' : 'java'}>
 										{entry.category}
 									</span>
 									<h2 class="cheat-title">{entry.title}</h2>
 									<p class="cheat-summary">{entry.summary}</p>
 								</div>
+								<button
+									type="button"
+									class="btn btn-secondary btn-sm bookmark-btn"
+									data-bookmark-id={entry.id}
+									aria-pressed="false"
+									aria-label={`Save ${entry.title} to bookmarks`}
+								>
+									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+									</svg>
+									<span class="bookmark-text">Save</span>
+								</button>
 							</header>
 
 							{entry.mode === 'compare' ? (
@@ -227,6 +257,14 @@ const jsonLd = {
 		max-width: 68ch;
 	}
 
+	.header-title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
 	.cheats-section {
 		padding-top: 2rem;
 	}
@@ -306,6 +344,26 @@ const jsonLd = {
 
 	.cheat-header {
 		margin-bottom: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.cheat-header-main {
+		min-width: 0;
+		flex: 1 1 260px;
+	}
+
+	.bookmark-btn[aria-pressed='true'] {
+		background-color: var(--accent-soft);
+		color: var(--accent-soft-fg);
+		border-color: var(--accent);
+	}
+
+	.bookmark-btn[aria-pressed='true'] svg {
+		fill: currentColor;
 	}
 
 	.cheat-title {
@@ -411,14 +469,43 @@ const jsonLd = {
 </style>
 
 <script>
+	const SAVED_CHEATS_KEY = 'sdet-saved-cheats';
 	const searchInput = document.getElementById('cheatsheet-search') as HTMLInputElement | null;
 	const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-pill'));
 	const cards = Array.from(document.querySelectorAll<HTMLElement>('.cheat-card'));
 	const countEl = document.getElementById('cheats-result-count');
 	const emptyEl = document.getElementById('cheats-empty');
 	const resetBtn = document.getElementById('cheats-reset-btn');
+	const savedCountEl = document.getElementById('cheats-saved-count');
+	const bookmarkBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.bookmark-btn'));
 
 	let activeCategory = 'All';
+	let savedIds = new Set<string>();
+
+	try {
+		const raw = localStorage.getItem(SAVED_CHEATS_KEY);
+		if (raw) {
+			const parsed = JSON.parse(raw);
+			if (Array.isArray(parsed)) savedIds = new Set(parsed);
+		}
+	} catch {}
+
+	function persistSaved() {
+		try {
+			localStorage.setItem(SAVED_CHEATS_KEY, JSON.stringify([...savedIds]));
+		} catch {}
+	}
+
+	function syncBookmarkUI() {
+		if (savedCountEl) savedCountEl.textContent = `(${savedIds.size})`;
+		bookmarkBtns.forEach((btn) => {
+			const id = btn.dataset.bookmarkId || '';
+			const isSaved = savedIds.has(id);
+			btn.setAttribute('aria-pressed', String(isSaved));
+			const txt = btn.querySelector('.bookmark-text');
+			if (txt) txt.textContent = isSaved ? 'Saved' : 'Save';
+		});
+	}
 
 	const params = new URLSearchParams(window.location.search);
 	const initialQuery = params.get('q');
@@ -444,7 +531,9 @@ const jsonLd = {
 		cards.forEach((card) => {
 			const cat = card.dataset.category || '';
 			const blob = card.dataset.search || '';
-			const matchesCat = activeCategory === 'All' || cat === activeCategory;
+			const matchesCat =
+				activeCategory === 'All' ||
+				(activeCategory === '__saved__' ? savedIds.has(card.id) : cat === activeCategory);
 			const matchesQuery = !query || blob.includes(query);
 			const show = matchesCat && matchesQuery;
 			card.hidden = !show;
@@ -458,6 +547,18 @@ const jsonLd = {
 			emptyEl.hidden = visibleCount > 0;
 		}
 	}
+
+	bookmarkBtns.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const id = btn.dataset.bookmarkId || '';
+			if (!id) return;
+			if (savedIds.has(id)) savedIds.delete(id);
+			else savedIds.add(id);
+			persistSaved();
+			syncBookmarkUI();
+			if (activeCategory === '__saved__') applyFilters();
+		});
+	});
 
 	filterBtns.forEach((btn) => {
 		btn.addEventListener('click', () => {
@@ -500,5 +601,6 @@ const jsonLd = {
 		});
 	});
 
+	syncBookmarkUI();
 	applyFilters();
 </script>

@@ -110,6 +110,15 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 						</button>
 					))
 				}
+				<button
+					type="button"
+					class="filter-pill"
+					id="notes-saved-pill"
+					data-category="__saved__"
+					aria-pressed="false"
+				>
+					Saved <span id="notes-saved-count" class="pill-count mono">(0)</span>
+				</button>
 			</div>
 		</div>
 
@@ -130,6 +139,7 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 						data-title={item.title.toLowerCase()}
 						data-category={item.category}
 						data-source={sourceLabel.toLowerCase()}
+						data-url={item.url}
 						hidden={isHidden}
 					>
 						<div class="card-badges">
@@ -162,6 +172,18 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 									<span class="sr-only"> (opens in a new tab)</span>
 								</a>
 							)}
+							<button
+								type="button"
+								class="btn btn-secondary btn-sm bookmark-btn"
+								data-bookmark-url={item.url}
+								aria-pressed="false"
+								aria-label={`Save ${item.title} to bookmarks`}
+							>
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+								</svg>
+								<span class="bookmark-text">Save</span>
+							</button>
 						</div>
 					</article>
 				);
@@ -332,6 +354,16 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 		padding-top: 0.25rem;
 	}
 
+	.bookmark-btn[aria-pressed='true'] {
+		background-color: var(--accent-soft);
+		color: var(--accent-soft-fg);
+		border-color: var(--accent);
+	}
+
+	.bookmark-btn[aria-pressed='true'] svg {
+		fill: currentColor;
+	}
+
 	.empty-state {
 		padding: 2.5rem 1.5rem;
 		text-align: center;
@@ -349,6 +381,7 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 </style>
 
 <script>
+	const SAVED_NOTES_KEY = 'sdet-saved-notes';
 	const section = document.querySelector<HTMLElement>('.notes-section');
 	const initialCategory = section?.dataset.initialCategory || 'All';
 	const searchInput = document.getElementById('notes-search') as HTMLInputElement | null;
@@ -357,8 +390,36 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 	const countEl = document.getElementById('notes-result-count');
 	const emptyEl = document.getElementById('notes-empty');
 	const resetBtn = document.getElementById('notes-reset-btn');
+	const savedCountEl = document.getElementById('notes-saved-count');
+	const bookmarkBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.bookmark-btn'));
 
 	let activeCategory = initialCategory;
+	let savedUrls = new Set<string>();
+
+	try {
+		const raw = localStorage.getItem(SAVED_NOTES_KEY);
+		if (raw) {
+			const parsed = JSON.parse(raw);
+			if (Array.isArray(parsed)) savedUrls = new Set(parsed);
+		}
+	} catch {}
+
+	function persistSaved() {
+		try {
+			localStorage.setItem(SAVED_NOTES_KEY, JSON.stringify([...savedUrls]));
+		} catch {}
+	}
+
+	function syncBookmarkUI() {
+		if (savedCountEl) savedCountEl.textContent = `(${savedUrls.size})`;
+		bookmarkBtns.forEach((btn) => {
+			const url = btn.dataset.bookmarkUrl || '';
+			const isSaved = savedUrls.has(url);
+			btn.setAttribute('aria-pressed', String(isSaved));
+			const txt = btn.querySelector('.bookmark-text');
+			if (txt) txt.textContent = isSaved ? 'Saved' : 'Save';
+		});
+	}
 
 	function applyFilters() {
 		const query = (searchInput?.value || '').trim().toLowerCase();
@@ -372,7 +433,10 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 			const cat = card.dataset.category || '';
 			const title = card.dataset.title || '';
 			const source = card.dataset.source || '';
-			const matchesCat = activeCategory === 'All' || cat === activeCategory;
+			const url = card.dataset.url || '';
+			const matchesCat =
+				activeCategory === 'All' ||
+				(activeCategory === '__saved__' ? savedUrls.has(url) : cat === activeCategory);
 			const matchesQuery =
 				!query ||
 				title.includes(query) ||
@@ -392,6 +456,18 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 		}
 	}
 
+	bookmarkBtns.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const url = btn.dataset.bookmarkUrl || '';
+			if (!url) return;
+			if (savedUrls.has(url)) savedUrls.delete(url);
+			else savedUrls.add(url);
+			persistSaved();
+			syncBookmarkUI();
+			if (activeCategory === '__saved__') applyFilters();
+		});
+	});
+
 	filterBtns.forEach((btn) => {
 		btn.addEventListener('click', () => {
 			activeCategory = btn.dataset.category || 'All';
@@ -407,4 +483,6 @@ function getSourceLabel(sourceType: ResourceItem['sourceType']): string {
 		applyFilters();
 		searchInput?.focus();
 	});
+
+	syncBookmarkUI();
 </script>

@@ -26,6 +26,7 @@ const socialLinks = getActiveSocialLinks();
 									aria-label={social.ariaLabel}
 								>
 									<SocialIcon id={social.id} size={17} />
+									<span>{social.handle || social.label}</span>
 								</a>
 							</li>
 						))}
@@ -109,13 +110,16 @@ const socialLinks = getActiveSocialLinks();
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 38px;
-		height: 38px;
+		gap: 0.45rem;
+		min-height: 44px;
+		padding: 0.45rem 0.85rem;
 		border-radius: 8px;
 		border: 1.5px solid var(--border-strong);
 		background-color: var(--bg);
 		color: var(--text);
 		text-decoration: none;
+		font-size: 0.86rem;
+		font-weight: 600;
 	}
 
 	.footer-social-link:hover {
@@ -167,7 +171,10 @@ const socialLinks = getActiveSocialLinks();
 		margin: 0;
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 768px) {
+		.site-footer {
+			padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+		}
 		.footer-grid {
 			grid-template-columns: 1fr;
 			gap: 1.5rem;

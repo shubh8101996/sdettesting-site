@@ -6,6 +6,10 @@ import { accessibleMarkdownHastPlugins } from './src/utils/accessible-markdown-p
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://sdettesting.com',
+	prefetch: {
+		prefetchAll: true,
+		defaultStrategy: 'viewport',
+	},
 	markdown: {
 		processor: satteri({
 			hastPlugins: accessibleMarkdownHastPlugins(),

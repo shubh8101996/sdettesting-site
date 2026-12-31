@@ -1,0 +1,92 @@
+---
+export interface Props {
+	title: string;
+	text?: string;
+	label?: string;
+}
+
+const { title, text = '', label = 'Share' } = Astro.props;
+---
+
+<span class="share-wrap">
+	<button
+		type="button"
+		class="btn btn-secondary btn-sm share-btn"
+		data-share-title={title}
+		data-share-text={text}
+		aria-label={`Share ${title}`}
+	>
+		<svg
+			width="16"
+			height="16"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+		>
+			<circle cx="18" cy="5" r="3" />
+			<circle cx="6" cy="12" r="3" />
+			<circle cx="18" cy="19" r="3" />
+			<line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+			<line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+		</svg>
+		<span class="share-btn-text">{label}</span>
+	</button>
+	<span class="sr-only share-live" aria-live="polite"></span>
+</span>
+
+<style>
+	.share-wrap {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.share-btn[data-shared='true'] {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+		border-color: var(--accent);
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('.share-btn').forEach((btn) => {
+		if (btn.dataset.bound === 'true') return;
+		btn.dataset.bound = 'true';
+
+		btn.addEventListener('click', async () => {
+			const title = btn.dataset.shareTitle || document.title;
+			const text = btn.dataset.shareText || '';
+			const url = window.location.href;
+			const labelEl = btn.querySelector('.share-btn-text');
+			const liveEl = btn.parentElement?.querySelector('.share-live');
+			const originalLabel = labelEl?.textContent || 'Share';
+
+			if (typeof navigator.share === 'function') {
+				try {
+					await navigator.share({ title, text, url });
+					if (liveEl) liveEl.textContent = 'Shared page link.';
+					return;
+				} catch (err) {
+					if (err instanceof Error && err.name === 'AbortError') return;
+				}
+			}
+
+			try {
+				await navigator.clipboard.writeText(url);
+				if (labelEl) labelEl.textContent = 'Link Copied';
+				btn.dataset.shared = 'true';
+				if (liveEl) liveEl.textContent = 'Link copied to clipboard.';
+				window.setTimeout(() => {
+					if (labelEl) labelEl.textContent = originalLabel;
+					delete btn.dataset.shared;
+					if (liveEl) liveEl.textContent = '';
+				}, 2000);
+			} catch {
+				if (liveEl) liveEl.textContent = 'Unable to copy link automatically.';
+			}
+		});
+	});
+</script>

@@ -102,6 +102,7 @@
 html {
 	scroll-behavior: smooth;
 	font-size: 16px;
+	overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -123,10 +124,25 @@ body {
 	background-color: var(--bg);
 	color: var(--text);
 	line-height: 1.65;
-	min-height: 100vh;
+	min-height: 100dvh;
+	overflow-x: clip;
 	display: flex;
 	flex-direction: column;
 	-webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+iframe,
+video {
+	max-width: 100%;
+}
+
+main,
+article,
+section,
+aside {
+	min-width: 0;
 }
 
 code,
@@ -325,6 +341,7 @@ a:hover {
 	background-color: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: 10px;
+	transition: border-color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
 }
 
 /* Prose / Blog Content */
@@ -497,4 +514,53 @@ a:hover {
 	font-size: 0.89rem;
 	line-height: 1.6;
 	border-radius: 0 !important;
+}
+
+/* Mobile-First Ergonomics (Instagram / iOS In-App Browser & Touch Targets) */
+@media (max-width: 768px) {
+	input,
+	select,
+	textarea,
+	.input,
+	.select {
+		font-size: 1rem !important;
+	}
+
+	.btn,
+	.btn-sm,
+	.filter-pill,
+	.lab-tab,
+	.mode-btn,
+	.tab-btn,
+	.copy-code-btn,
+	.copy-snippet-btn,
+	.copy-fix-btn,
+	.row-action-btn,
+	.bookmark-btn {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.pill-list,
+	.lab-switcher,
+	.tablist {
+		flex-wrap: nowrap !important;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		-webkit-overflow-scrolling: touch;
+		padding-bottom: 0.4rem;
+		padding-right: 1.5rem;
+		scrollbar-width: thin;
+		mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+		-webkit-mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+	}
+
+	.pill-list > *,
+	.lab-switcher > *,
+	.tablist > * {
+		flex-shrink: 0;
+		scroll-snap-align: start;
+	}
 }

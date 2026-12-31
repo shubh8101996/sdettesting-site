@@ -273,7 +273,10 @@ function isActive(href: string, path: string): boolean {
 	.icon-btn {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.4rem;
+		min-width: 44px;
+		min-height: 44px;
 		padding: 0.45rem 0.75rem;
 		border-radius: 8px;
 		border: 1.5px solid var(--border-strong);
@@ -315,6 +318,8 @@ function isActive(href: string, path: string): boolean {
 		border-top: 1px solid var(--border);
 		background-color: var(--surface);
 		padding-block: 0.75rem;
+		max-height: calc(100dvh - 4rem);
+		overflow-y: auto;
 	}
 
 	.mobile-nav-list {
@@ -327,7 +332,9 @@ function isActive(href: string, path: string): boolean {
 	}
 
 	.mobile-nav-link {
-		display: block;
+		display: flex;
+		align-items: center;
+		min-height: 44px;
 		padding: 0.65rem 0.85rem;
 		border-radius: 8px;
 		text-decoration: none;

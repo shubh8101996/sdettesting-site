@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ShareButton from '../../../components/ShareButton.astro';
 
 interface A11yBugChallenge {
 	id: string;
@@ -183,9 +184,15 @@ const passIconDataUri =
 						0 / {CHALLENGES.length} Bugs Audited
 					</p>
 				</div>
-				<button type="button" id="a11y-reset-btn" class="btn btn-secondary btn-sm">
-					Reset Progress
-				</button>
+				<div class="progress-actions">
+					<ShareButton
+						title="WCAG 2.1 AA Accessibility Bug Hunt Lab"
+						text="Practice auditing 6 real WCAG 2.1 AA defects with keyboard, NVDA & axe"
+					/>
+					<button type="button" id="a11y-reset-btn" class="btn btn-secondary btn-sm">
+						Reset Progress
+					</button>
+				</div>
 			</div>
 			<div class="progress-track" aria-hidden="true">
 				<div id="a11y-progress-fill" class="progress-fill" style="width: 0%;"></div>
@@ -448,6 +455,13 @@ const passIconDataUri =
 		justify-content: space-between;
 		gap: 0.85rem;
 		margin-bottom: 0.85rem;
+	}
+
+	.progress-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
 	.progress-heading {

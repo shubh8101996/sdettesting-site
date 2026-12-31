@@ -9,8 +9,7 @@ export const SITE = {
 
 export const AUTHOR = {
 	name: 'SDET Testing',
-	// TODO: Update with your display name or pen name if desired
-	handle: '@sdettesting',
+	handle: '@selenium_webdriver_java',
 	role: 'SDET & QA Automation Engineer',
 	bio: 'Building practical resources for software development engineers in test—covering Selenium WebDriver, Playwright, Java test frameworks, REST API automation, and WCAG 2.1 AA web accessibility.',
 	specialties: [
@@ -31,48 +30,47 @@ export interface SocialLink {
 }
 
 export const SOCIAL_LINKS: Record<SocialLink['id'], SocialLink> = {
-	youtube: {
-		id: 'youtube',
-		label: 'YouTube',
-		handle: '@sdettesting',
-		// TODO: Replace with your exact YouTube channel URL
-		url: 'https://youtube.com/@sdettesting',
-		ariaLabel: 'SDET Testing on YouTube (opens in a new tab)',
-		external: true,
-	},
 	instagram: {
 		id: 'instagram',
 		label: 'Instagram',
-		handle: '@sdettesting',
-		// TODO: Replace with your exact Instagram profile URL
-		url: 'https://instagram.com/sdettesting',
-		ariaLabel: 'SDET Testing on Instagram (opens in a new tab)',
+		handle: '@selenium_webdriver_java',
+		url: 'https://www.instagram.com/selenium_webdriver_java/',
+		ariaLabel: 'SDET Testing on Instagram (@selenium_webdriver_java, opens in a new tab)',
+		external: true,
+	},
+	youtube: {
+		id: 'youtube',
+		label: 'YouTube',
+		handle: '',
+		// Set your YouTube channel URL when ready to enable
+		url: '',
+		ariaLabel: 'SDET Testing on YouTube (opens in a new tab)',
 		external: true,
 	},
 	github: {
 		id: 'github',
 		label: 'GitHub',
-		handle: 'github.com/sdettesting',
-		// TODO: Replace with your exact GitHub profile URL
-		url: 'https://github.com/sdettesting',
+		handle: '',
+		// Set your GitHub profile URL when ready to enable
+		url: '',
 		ariaLabel: 'SDET Testing on GitHub (opens in a new tab)',
 		external: true,
 	},
 	linkedin: {
 		id: 'linkedin',
 		label: 'LinkedIn',
-		handle: 'in/sdettesting',
-		// TODO: Replace with your exact LinkedIn profile URL
-		url: 'https://linkedin.com/in/sdettesting',
+		handle: '',
+		// Set your LinkedIn profile URL when ready to enable
+		url: '',
 		ariaLabel: 'SDET Testing on LinkedIn (opens in a new tab)',
 		external: true,
 	},
 	email: {
 		id: 'email',
 		label: 'Email',
-		handle: 'contact@sdettesting.com',
-		// TODO: Replace with your preferred contact email address
-		url: 'mailto:contact@sdettesting.com',
+		handle: '',
+		// Set e.g. 'mailto:contact@sdettesting.com' when ready to enable
+		url: '',
 		ariaLabel: 'Send email to SDET Testing',
 		external: false,
 	},
