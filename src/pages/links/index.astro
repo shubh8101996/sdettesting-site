@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SocialIcon from '../../components/SocialIcon.astro';
 import { AUTHOR, SITE, getActiveSocialLinks } from '../../data/site';
+import { INTERVIEW_QUESTIONS } from '../../data/interview-questions';
 import { ALL_RESOURCES, getCategoryCount } from '../../utils/content';
 
 const posts = await getCollection('blog');
@@ -29,6 +30,20 @@ const featuredLinks = [
 		badge: `${getCategoryCount('Selenium WebDriver')} PDFs`,
 		href: '/selenium-webdriver-imp-notes/',
 		tone: 'selenium',
+	},
+	{
+		title: 'Selenium vs. Playwright Cheat Sheets',
+		desc: 'Side-by-side commands, Playwright CLI debugging flags, Maven & Git.',
+		badge: 'Copy-ready',
+		href: '/cheatsheets/',
+		tone: 'playwright',
+	},
+	{
+		title: 'SDET Interview Flashcards',
+		desc: '35+ interactive Q&As with progress tracking across Selenium, Playwright, Java & APIs.',
+		badge: `${INTERVIEW_QUESTIONS.length} Q&As`,
+		href: '/interview/',
+		tone: 'api',
 	},
 	{
 		title: 'QA Automation Practice Sandbox',

@@ -1,11 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { ALL_RESOURCES } from '../utils/content';
+import { CHEATSHEETS } from '../data/cheatsheets';
+import { INTERVIEW_QUESTIONS } from '../data/interview-questions';
 
 export interface SearchIndexItem {
 	title: string;
 	url: string;
-	type: 'Article' | 'Note' | 'Page';
+	type: 'Article' | 'Note' | 'Page' | 'Cheat Sheet' | 'Interview';
 	category?: string;
 	description?: string;
 	tags?: string[];
@@ -13,6 +15,22 @@ export interface SearchIndexItem {
 }
 
 const CORE_PAGES: SearchIndexItem[] = [
+	{
+		title: 'Selenium vs Playwright Cheat Sheets & Commands',
+		url: '/cheatsheets/',
+		type: 'Page',
+		category: 'Cheat Sheets',
+		description:
+			'Copy-ready Selenium (Java) vs Playwright (JS/TS) commands, Playwright CLI flags, Maven, TestNG, and Git.',
+	},
+	{
+		title: 'SDET & QA Interview Flashcards (35+ Q&As)',
+		url: '/interview/',
+		type: 'Page',
+		category: 'Interview Prep',
+		description:
+			'Interactive study deck and list view across Selenium, Playwright, Java, API Testing, and WCAG Accessibility.',
+	},
 	{
 		title: 'QA Automation Practice Playground',
 		url: '/practice/',
@@ -108,7 +126,25 @@ export const GET: APIRoute = async () => {
 		type: 'Note',
 	}));
 
-	const index = [...CORE_PAGES, ...articleItems, ...noteItems];
+	const cheatItems: SearchIndexItem[] = CHEATSHEETS.map((entry) => ({
+		title: entry.title,
+		category: entry.category,
+		description: entry.summary,
+		tags: entry.keywords,
+		url: `/cheatsheets/#${entry.id}`,
+		type: 'Cheat Sheet',
+	}));
+
+	const interviewItems: SearchIndexItem[] = INTERVIEW_QUESTIONS.map((q) => ({
+		title: q.question,
+		category: q.topic,
+		description: `${q.difficulty} · ${q.topic}`,
+		tags: [q.topic, q.difficulty],
+		url: `/interview/#${q.id}`,
+		type: 'Interview',
+	}));
+
+	const index = [...CORE_PAGES, ...articleItems, ...cheatItems, ...interviewItems, ...noteItems];
 
 	return new Response(JSON.stringify(index), {
 		headers: {

@@ -1,0 +1,1107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+	DIFFICULTIES,
+	INTERVIEW_QUESTIONS,
+	INTERVIEW_TOPICS,
+	type Difficulty,
+	type InterviewTopic,
+} from '../../data/interview-questions';
+
+function getTopicCount(topic: 'All' | InterviewTopic): number {
+	if (topic === 'All') return INTERVIEW_QUESTIONS.length;
+	return INTERVIEW_QUESTIONS.filter((q) => q.topic === topic).length;
+}
+
+function getTone(topic: InterviewTopic): string {
+	switch (topic) {
+		case 'Selenium WebDriver':
+			return 'selenium';
+		case 'Playwright':
+			return 'playwright';
+		case 'Java for QA':
+			return 'java';
+		case 'API Testing':
+			return 'api';
+		case 'Manual & Accessibility (WCAG)':
+			return 'manual';
+	}
+}
+
+function getDiffClass(diff: Difficulty): string {
+	switch (diff) {
+		case 'Beginner':
+			return 'diff-beginner';
+		case 'Intermediate':
+			return 'diff-intermediate';
+		case 'Advanced':
+			return 'diff-advanced';
+	}
+}
+
+const faqSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: INTERVIEW_QUESTIONS.map((q) => ({
+		'@type': 'Question',
+		name: q.question,
+		acceptedAnswer: {
+			'@type': 'Answer',
+			text: q.answer,
+		},
+	})),
+};
+---
+
+<BaseLayout
+	title="SDET & QA Interview Flashcards (35+ Q&As) | SDET Testing"
+	description="Practice 35 curated SDET & QA Automation interview questions across Selenium WebDriver, Playwright, Core Java, REST API Testing, and WCAG Accessibility with study progress tracking."
+	canonicalPath="/interview/"
+>
+	<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+
+	<section class="page-header">
+		<div class="container">
+			<nav class="breadcrumb" aria-label="Breadcrumb">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Interview Prep</li>
+				</ol>
+			</nav>
+			<h1>SDET &amp; QA Interview Flashcards</h1>
+			<p class="page-lead">
+				Practice {INTERVIEW_QUESTIONS.length} realistic interview questions across Selenium,
+				Playwright, Java, REST APIs, and WCAG 2.1 AA accessibility—switch between interactive Study
+				Deck and scannable List View.
+			</p>
+		</div>
+	</section>
+
+	<section class="container interview-shell">
+		<!-- Progress & Study Controls -->
+		<div class="controls card">
+			<div class="progress-row">
+				<div class="progress-metrics">
+					<span class="metric-item">
+						Mastered: <strong id="count-mastered" class="mono">0</strong>
+					</span>
+					<span class="metric-item">
+						Review Again: <strong id="count-review" class="mono">0</strong>
+					</span>
+					<span class="metric-item">
+						Remaining: <strong id="count-remaining" class="mono">{INTERVIEW_QUESTIONS.length}</strong>
+					</span>
+				</div>
+
+				<div class="deck-actions">
+					<div class="view-toggle" role="group" aria-label="Study view mode">
+						<button
+							type="button"
+							id="view-deck-btn"
+							class="mode-btn"
+							aria-pressed="true"
+						>
+							Deck View
+						</button>
+						<button
+							type="button"
+							id="view-list-btn"
+							class="mode-btn"
+							aria-pressed="false"
+						>
+							List View
+						</button>
+					</div>
+
+					<button type="button" id="shuffle-btn" class="btn btn-secondary btn-sm">
+						Shuffle Deck
+					</button>
+					<button type="button" id="reset-progress-btn" class="btn btn-secondary btn-sm">
+						Reset Progress
+					</button>
+				</div>
+			</div>
+
+			<div class="progress-track" aria-hidden="true">
+				<div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+			</div>
+
+			<div class="filters-stack">
+				<div>
+					<span class="field-label" id="topic-filter-label">Filter by topic</span>
+					<div class="pill-list" role="group" aria-labelledby="topic-filter-label">
+						{
+							INTERVIEW_TOPICS.map((topic) => (
+								<button
+									type="button"
+									class="filter-pill topic-pill"
+									data-topic={topic}
+									aria-pressed={topic === 'All' ? 'true' : 'false'}
+								>
+									{topic} <span class="pill-count mono">({getTopicCount(topic)})</span>
+								</button>
+							))
+						}
+					</div>
+				</div>
+
+				<div>
+					<span class="field-label" id="diff-filter-label">Difficulty</span>
+					<div class="pill-list" role="group" aria-labelledby="diff-filter-label">
+						{
+							DIFFICULTIES.map((diff) => (
+								<button
+									type="button"
+									class="filter-pill diff-pill"
+									data-difficulty={diff}
+									aria-pressed={diff === 'All' ? 'true' : 'false'}
+								>
+									{diff}
+								</button>
+							))
+						}
+					</div>
+				</div>
+			</div>
+
+			<p id="interview-status" class="status-line" aria-live="polite">
+				Showing {INTERVIEW_QUESTIONS.length} questions in Deck View.
+			</p>
+		</div>
+
+		<!-- Interactive Deck View -->
+		<section id="deck-view" aria-label="Flashcard study deck">
+			<div id="deck-card" class="flashcard card">
+				<div class="flashcard-meta">
+					<div class="flashcard-badges">
+						<span id="deck-topic-badge" class="badge" data-tone="selenium">Selenium WebDriver</span>
+						<span id="deck-diff-badge" class="diff-badge diff-intermediate">Intermediate</span>
+						<span id="deck-mastery-badge" class="mastery-badge">Unreviewed</span>
+					</div>
+					<span id="deck-counter" class="deck-counter mono">Card 1 of {INTERVIEW_QUESTIONS.length}</span>
+				</div>
+
+				<h2 id="deck-question" class="flashcard-question">
+					{INTERVIEW_QUESTIONS[0].question}
+				</h2>
+
+				<div class="reveal-bar">
+					<button
+						type="button"
+						id="deck-toggle-answer"
+						class="btn btn-primary"
+						aria-expanded="false"
+						aria-controls="deck-answer-panel"
+					>
+						Show Answer
+					</button>
+					<span class="shortcut-hint mono">Space: flip · ← / →: navigate</span>
+				</div>
+
+				<div id="deck-answer-panel" class="answer-panel" hidden>
+					<p id="deck-answer-text" class="answer-text">{INTERVIEW_QUESTIONS[0].answer}</p>
+					<div id="deck-code-wrap" class="code-wrap" hidden>
+						<div class="snippet-bar">
+							<span id="deck-code-lang" class="mono">JAVA</span>
+						</div>
+						<pre class="snippet-pre"><code id="deck-code-text"></code></pre>
+					</div>
+					<p id="deck-tip-wrap" class="pro-tip" hidden>
+						<strong>Pro Tip:</strong> <span id="deck-tip-text"></span>
+					</p>
+				</div>
+
+				<div class="flashcard-footer">
+					<div class="mastery-actions">
+						<button type="button" id="mark-mastered-btn" class="btn btn-secondary btn-sm">
+							Mark Mastered
+						</button>
+						<button type="button" id="mark-review-btn" class="btn btn-secondary btn-sm">
+							Review Again
+						</button>
+					</div>
+
+					<div class="nav-actions">
+						<button type="button" id="deck-prev-btn" class="btn btn-secondary btn-sm">
+							Previous
+						</button>
+						<button type="button" id="deck-next-btn" class="btn btn-primary btn-sm">
+							Next
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="deck-empty" class="empty-state card" hidden>
+				<h2>No questions match these filters</h2>
+				<p>Reset your topic or difficulty filter to continue studying.</p>
+				<button type="button" id="deck-empty-reset" class="btn btn-secondary">
+					Reset filters
+				</button>
+			</div>
+		</section>
+
+		<!-- Scannable Static List View (also ensures full SSR SEO indexing) -->
+		<section id="list-view" class="list-stack" aria-label="All interview questions list" hidden>
+			{
+				INTERVIEW_QUESTIONS.map((item, idx) => (
+					<article
+						id={item.id}
+						class="qa-card card"
+						data-id={item.id}
+						data-topic={item.topic}
+						data-difficulty={item.difficulty}
+					>
+						<header class="qa-head">
+							<div class="qa-badges">
+								<span class="mono qa-num">#{idx + 1}</span>
+								<span class="badge" data-tone={getTone(item.topic)}>
+									{item.topic}
+								</span>
+								<span class={`diff-badge ${getDiffClass(item.difficulty)}`}>
+									{item.difficulty}
+								</span>
+							</div>
+							<div class="qa-list-actions">
+								<button
+									type="button"
+									class="row-action-btn list-master-btn"
+									data-id={item.id}
+									data-state="mastered"
+								>
+									Mastered
+								</button>
+								<button
+									type="button"
+									class="row-action-btn list-review-btn"
+									data-id={item.id}
+									data-state="review"
+								>
+									Review
+								</button>
+							</div>
+						</header>
+
+						<h2 class="qa-question">{item.question}</h2>
+						<p class="qa-answer">{item.answer}</p>
+
+						{item.codeSnippet && (
+							<div class="code-wrap">
+								<div class="snippet-bar">
+									<span class="mono">{item.codeLang || 'CODE'}</span>
+								</div>
+								<pre class="snippet-pre"><code>{item.codeSnippet}</code></pre>
+							</div>
+						)}
+
+						{item.proTip && (
+							<p class="pro-tip">
+								<strong>Pro Tip:</strong> {item.proTip}
+							</p>
+						)}
+					</article>
+				))
+			}
+
+			<div id="list-empty" class="empty-state card" hidden>
+				<h2>No questions match these filters</h2>
+				<p>Reset your topic or difficulty filter to view all {INTERVIEW_QUESTIONS.length} Q&amp;As.</p>
+			</div>
+		</section>
+	</section>
+</BaseLayout>
+
+<style>
+	.page-header {
+		padding-block: 2.25rem 2rem;
+		border-bottom: 1px solid var(--border);
+		background-color: var(--surface);
+	}
+
+	.breadcrumb ol {
+		list-style: none;
+		margin: 0 0 0.85rem;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '/';
+		margin-left: 0.45rem;
+		color: var(--border-strong);
+	}
+
+	.breadcrumb li[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.page-header h1 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.7rem, 3vw, 2.25rem);
+		letter-spacing: -0.02em;
+	}
+
+	.page-lead {
+		margin: 0;
+		color: var(--text-muted);
+		max-width: 68ch;
+	}
+
+	.interview-shell {
+		padding-top: 2rem;
+	}
+
+	.controls {
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.progress-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.85rem;
+	}
+
+	.progress-metrics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		font-size: 0.92rem;
+		color: var(--text);
+	}
+
+	.deck-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.view-toggle {
+		display: inline-flex;
+		border: 1.5px solid var(--border-strong);
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.mode-btn {
+		appearance: none;
+		border: 0;
+		background-color: var(--surface);
+		color: var(--text);
+		padding: 0.42rem 0.8rem;
+		font-family: inherit;
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.mode-btn[aria-pressed='true'] {
+		background-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.progress-track {
+		width: 100%;
+		height: 8px;
+		border-radius: 999px;
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		overflow: hidden;
+	}
+
+	.progress-fill {
+		height: 100%;
+		background-color: var(--accent);
+		transition: width 0.2s ease;
+	}
+
+	.filters-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+	}
+
+	.field-label {
+		display: block;
+		font-size: 0.86rem;
+		font-weight: 700;
+		margin-bottom: 0.4rem;
+		color: var(--text);
+	}
+
+	.pill-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.42rem;
+	}
+
+	.filter-pill {
+		appearance: none;
+		padding: 0.36rem 0.78rem;
+		border-radius: 7px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		font-family: inherit;
+		font-size: 0.84rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.filter-pill:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+	}
+
+	.filter-pill[aria-pressed='true'] {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.pill-count {
+		font-size: 0.82em;
+		opacity: 0.9;
+	}
+
+	.status-line {
+		margin: 0;
+		font-size: 0.87rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.flashcard {
+		padding: 1.75rem;
+	}
+
+	.flashcard-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 1.15rem;
+	}
+
+	.flashcard-badges,
+	.qa-badges {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.deck-counter {
+		font-size: 0.86rem;
+		font-weight: 700;
+		color: var(--text-muted);
+	}
+
+	.diff-badge,
+	.mastery-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.2rem 0.55rem;
+		border-radius: 6px;
+		font-size: 0.78rem;
+		font-weight: 700;
+		border: 1px solid var(--border);
+	}
+
+	.diff-beginner {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+	}
+
+	.diff-intermediate {
+		background-color: var(--status-skip-bg);
+		color: var(--status-skip-fg);
+	}
+
+	.diff-advanced {
+		background-color: var(--status-fail-bg);
+		color: var(--status-fail-fg);
+	}
+
+	.mastery-badge {
+		background-color: var(--surface-alt);
+		color: var(--text);
+	}
+
+	.mastery-badge[data-state='mastered'] {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+	}
+
+	.mastery-badge[data-state='review'] {
+		background-color: var(--status-skip-bg);
+		color: var(--status-skip-fg);
+	}
+
+	.flashcard-question {
+		margin: 0 0 1.25rem;
+		font-size: clamp(1.25rem, 2.3vw, 1.55rem);
+		line-height: 1.35;
+	}
+
+	.reveal-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.shortcut-hint {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	.answer-panel {
+		margin-top: 1.35rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.answer-text,
+	.qa-answer {
+		margin: 0;
+		font-size: 1rem;
+		line-height: 1.7;
+		max-width: 72ch;
+	}
+
+	.code-wrap {
+		margin-top: 1rem;
+		border-radius: 9px;
+		overflow: hidden;
+		border: 1px solid var(--code-border);
+		background-color: #24292e;
+	}
+
+	.snippet-bar {
+		padding: 0.4rem 0.85rem;
+		background-color: var(--code-header-bg);
+		border-bottom: 1px solid var(--code-border);
+		color: var(--code-header-fg);
+		font-size: 0.76rem;
+		font-weight: 700;
+	}
+
+	.snippet-pre {
+		margin: 0;
+		padding: 0.9rem 1rem;
+		overflow-x: auto;
+		color: #e2e8f0;
+		font-size: 0.85rem;
+		line-height: 1.55;
+	}
+
+	.pro-tip {
+		margin: 1rem 0 0;
+		padding: 0.75rem 1rem;
+		border-left: 4px solid var(--accent);
+		background-color: var(--surface-alt);
+		border-radius: 0 7px 7px 0;
+		font-size: 0.93rem;
+	}
+
+	.flashcard-footer {
+		margin-top: 1.5rem;
+		padding-top: 1.15rem;
+		border-top: 1px solid var(--border);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.85rem;
+	}
+
+	.mastery-actions,
+	.nav-actions,
+	.qa-list-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.list-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.list-stack[hidden],
+	#deck-view[hidden] {
+		display: none;
+	}
+
+	.qa-card {
+		padding: 1.35rem;
+		scroll-margin-top: 5rem;
+	}
+
+	.qa-card[hidden] {
+		display: none;
+	}
+
+	.qa-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.65rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.qa-num {
+		font-size: 0.84rem;
+		font-weight: 700;
+		color: var(--text-muted);
+	}
+
+	.qa-question {
+		margin: 0 0 0.65rem;
+		font-size: 1.15rem;
+		line-height: 1.35;
+	}
+
+	.row-action-btn {
+		appearance: none;
+		padding: 0.28rem 0.65rem;
+		border-radius: 6px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--surface);
+		color: var(--text);
+		font-family: inherit;
+		font-size: 0.8rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.row-action-btn[aria-pressed='true'][data-state='mastered'] {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+		border-color: var(--accent);
+	}
+
+	.row-action-btn[aria-pressed='true'][data-state='review'] {
+		background-color: var(--status-skip-bg);
+		color: var(--status-skip-fg);
+		border-color: var(--accent);
+	}
+
+	#mark-mastered-btn[aria-pressed='true'] {
+		background-color: var(--status-pass-bg);
+		color: var(--status-pass-fg);
+		border-color: var(--accent);
+	}
+
+	#mark-review-btn[aria-pressed='true'] {
+		background-color: var(--status-skip-bg);
+		color: var(--status-skip-fg);
+		border-color: var(--accent);
+	}
+
+	.empty-state {
+		padding: 2.25rem 1.5rem;
+		text-align: center;
+	}
+
+	.empty-state h2 {
+		margin: 0 0 0.4rem;
+		font-size: 1.2rem;
+	}
+
+	.empty-state p {
+		margin: 0 0 1rem;
+		color: var(--text-muted);
+	}
+</style>
+
+<script define:vars={{ questionsData: INTERVIEW_QUESTIONS }}>
+	const STORAGE_KEY = 'sdet-interview-progress';
+	const allQuestions = questionsData;
+
+	let activeTopic = 'All';
+	let activeDifficulty = 'All';
+	let viewMode = 'deck';
+	let deckItems = [...allQuestions];
+	let currentIndex = 0;
+	let answerOpen = false;
+	let progress = {};
+
+	try {
+		const raw = localStorage.getItem(STORAGE_KEY);
+		if (raw) progress = JSON.parse(raw) || {};
+	} catch {}
+
+	function saveProgress() {
+		try {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+		} catch {}
+	}
+
+	const countMasteredEl = document.getElementById('count-mastered');
+	const countReviewEl = document.getElementById('count-review');
+	const countRemainingEl = document.getElementById('count-remaining');
+	const progressFillEl = document.getElementById('progress-fill');
+	const statusEl = document.getElementById('interview-status');
+
+	const deckViewEl = document.getElementById('deck-view');
+	const listViewEl = document.getElementById('list-view');
+	const viewDeckBtn = document.getElementById('view-deck-btn');
+	const viewListBtn = document.getElementById('view-list-btn');
+	const shuffleBtn = document.getElementById('shuffle-btn');
+	const resetProgressBtn = document.getElementById('reset-progress-btn');
+
+	const deckCardEl = document.getElementById('deck-card');
+	const deckEmptyEl = document.getElementById('deck-empty');
+	const listEmptyEl = document.getElementById('list-empty');
+
+	const topicBadgeEl = document.getElementById('deck-topic-badge');
+	const diffBadgeEl = document.getElementById('deck-diff-badge');
+	const masteryBadgeEl = document.getElementById('deck-mastery-badge');
+	const counterEl = document.getElementById('deck-counter');
+	const questionEl = document.getElementById('deck-question');
+	const toggleAnswerBtn = document.getElementById('deck-toggle-answer');
+	const answerPanelEl = document.getElementById('deck-answer-panel');
+	const answerTextEl = document.getElementById('deck-answer-text');
+	const codeWrapEl = document.getElementById('deck-code-wrap');
+	const codeLangEl = document.getElementById('deck-code-lang');
+	const codeTextEl = document.getElementById('deck-code-text');
+	const tipWrapEl = document.getElementById('deck-tip-wrap');
+	const tipTextEl = document.getElementById('deck-tip-text');
+	const markMasteredBtn = document.getElementById('mark-mastered-btn');
+	const markReviewBtn = document.getElementById('mark-review-btn');
+	const prevBtn = document.getElementById('deck-prev-btn');
+	const nextBtn = document.getElementById('deck-next-btn');
+
+	const topicPills = Array.from(document.querySelectorAll('.topic-pill'));
+	const diffPills = Array.from(document.querySelectorAll('.diff-pill'));
+	const listCards = Array.from(document.querySelectorAll('.qa-card'));
+
+	function getTone(topic) {
+		switch (topic) {
+			case 'Selenium WebDriver':
+				return 'selenium';
+			case 'Playwright':
+				return 'playwright';
+			case 'Java for QA':
+				return 'java';
+			case 'API Testing':
+				return 'api';
+			default:
+				return 'manual';
+		}
+	}
+
+	function updateMetrics() {
+		let mastered = 0;
+		let review = 0;
+		for (const q of allQuestions) {
+			if (progress[q.id] === 'mastered') mastered++;
+			else if (progress[q.id] === 'review') review++;
+		}
+		const remaining = allQuestions.length - mastered;
+		if (countMasteredEl) countMasteredEl.textContent = String(mastered);
+		if (countReviewEl) countReviewEl.textContent = String(review);
+		if (countRemainingEl) countRemainingEl.textContent = String(remaining);
+		if (progressFillEl) {
+			const pct = Math.round((mastered / allQuestions.length) * 100);
+			progressFillEl.style.width = `${pct}%`;
+		}
+
+		// Sync list card button states
+		document.querySelectorAll('.qa-list-actions button').forEach((btn) => {
+			const id = btn.getAttribute('data-id');
+			const state = btn.getAttribute('data-state');
+			btn.setAttribute('aria-pressed', String(id && progress[id] === state));
+		});
+	}
+
+	function setAnswerOpen(open) {
+		answerOpen = open;
+		if (toggleAnswerBtn) {
+			toggleAnswerBtn.setAttribute('aria-expanded', String(open));
+			toggleAnswerBtn.textContent = open ? 'Hide Answer' : 'Show Answer';
+		}
+		if (answerPanelEl) {
+			answerPanelEl.hidden = !open;
+		}
+	}
+
+	function renderDeckCard() {
+		if (!deckCardEl || !deckEmptyEl) return;
+		if (deckItems.length === 0) {
+			deckCardEl.hidden = true;
+			deckEmptyEl.hidden = false;
+			return;
+		}
+		deckCardEl.hidden = false;
+		deckEmptyEl.hidden = true;
+		if (currentIndex >= deckItems.length) currentIndex = 0;
+		if (currentIndex < 0) currentIndex = deckItems.length - 1;
+
+		const item = deckItems[currentIndex];
+		if (topicBadgeEl) {
+			topicBadgeEl.textContent = item.topic;
+			topicBadgeEl.setAttribute('data-tone', getTone(item.topic));
+		}
+		if (diffBadgeEl) {
+			diffBadgeEl.textContent = item.difficulty;
+			diffBadgeEl.className = `diff-badge diff-${item.difficulty.toLowerCase()}`;
+		}
+		const state = progress[item.id] || 'unreviewed';
+		if (masteryBadgeEl) {
+			masteryBadgeEl.setAttribute('data-state', state);
+			masteryBadgeEl.textContent =
+				state === 'mastered' ? 'Mastered' : state === 'review' ? 'Review Again' : 'Unreviewed';
+		}
+		if (counterEl) {
+			counterEl.textContent = `Card ${currentIndex + 1} of ${deckItems.length}`;
+		}
+		if (questionEl) questionEl.textContent = item.question;
+		if (answerTextEl) answerTextEl.textContent = item.answer;
+
+		if (codeWrapEl && codeTextEl && codeLangEl) {
+			if (item.codeSnippet) {
+				codeWrapEl.hidden = false;
+				codeLangEl.textContent = item.codeLang || 'CODE';
+				codeTextEl.textContent = item.codeSnippet;
+			} else {
+				codeWrapEl.hidden = true;
+				codeTextEl.textContent = '';
+			}
+		}
+
+		if (tipWrapEl && tipTextEl) {
+			if (item.proTip) {
+				tipWrapEl.hidden = false;
+				tipTextEl.textContent = item.proTip;
+			} else {
+				tipWrapEl.hidden = true;
+				tipTextEl.textContent = '';
+			}
+		}
+
+		if (markMasteredBtn) {
+			markMasteredBtn.setAttribute('aria-pressed', String(state === 'mastered'));
+		}
+		if (markReviewBtn) {
+			markReviewBtn.setAttribute('aria-pressed', String(state === 'review'));
+		}
+		setAnswerOpen(false);
+	}
+
+	function applyFilters(preserveOrder = false) {
+		topicPills.forEach((btn) => {
+			btn.setAttribute('aria-pressed', String(btn.getAttribute('data-topic') === activeTopic));
+		});
+		diffPills.forEach((btn) => {
+			btn.setAttribute(
+				'aria-pressed',
+				String(btn.getAttribute('data-difficulty') === activeDifficulty),
+			);
+		});
+
+		const filtered = allQuestions.filter((q) => {
+			const matchTopic = activeTopic === 'All' || q.topic === activeTopic;
+			const matchDiff = activeDifficulty === 'All' || q.difficulty === activeDifficulty;
+			return matchTopic && matchDiff;
+		});
+
+		if (!preserveOrder) {
+			deckItems = [...filtered];
+			currentIndex = 0;
+		}
+
+		let listVisible = 0;
+		listCards.forEach((card) => {
+			const t = card.getAttribute('data-topic');
+			const d = card.getAttribute('data-difficulty');
+			const show =
+				(activeTopic === 'All' || t === activeTopic) &&
+				(activeDifficulty === 'All' || d === activeDifficulty);
+			card.hidden = !show;
+			if (show) listVisible++;
+		});
+		if (listEmptyEl) listEmptyEl.hidden = listVisible > 0;
+
+		if (statusEl) {
+			const modeText = viewMode === 'deck' ? 'Deck View' : 'List View';
+			statusEl.textContent = `Showing ${filtered.length} question${filtered.length === 1 ? '' : 's'} in ${modeText}.`;
+		}
+
+		renderDeckCard();
+	}
+
+	function setViewMode(mode) {
+		viewMode = mode;
+		if (viewDeckBtn) viewDeckBtn.setAttribute('aria-pressed', String(mode === 'deck'));
+		if (viewListBtn) viewListBtn.setAttribute('aria-pressed', String(mode === 'list'));
+		if (deckViewEl) deckViewEl.hidden = mode !== 'deck';
+		if (listViewEl) listViewEl.hidden = mode !== 'list';
+		if (statusEl) {
+			const modeText = mode === 'deck' ? 'Deck View' : 'List View';
+			statusEl.textContent = `Showing ${deckItems.length} question${deckItems.length === 1 ? '' : 's'} in ${modeText}.`;
+		}
+	}
+
+	topicPills.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			activeTopic = btn.getAttribute('data-topic') || 'All';
+			applyFilters();
+		});
+	});
+
+	diffPills.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			activeDifficulty = btn.getAttribute('data-difficulty') || 'All';
+			applyFilters();
+		});
+	});
+
+	viewDeckBtn?.addEventListener('click', () => setViewMode('deck'));
+	viewListBtn?.addEventListener('click', () => setViewMode('list'));
+
+	toggleAnswerBtn?.addEventListener('click', () => setAnswerOpen(!answerOpen));
+
+	prevBtn?.addEventListener('click', () => {
+		if (deckItems.length === 0) return;
+		currentIndex = (currentIndex - 1 + deckItems.length) % deckItems.length;
+		renderDeckCard();
+	});
+
+	nextBtn?.addEventListener('click', () => {
+		if (deckItems.length === 0) return;
+		currentIndex = (currentIndex + 1) % deckItems.length;
+		renderDeckCard();
+	});
+
+	shuffleBtn?.addEventListener('click', () => {
+		for (let i = deckItems.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[deckItems[i], deckItems[j]] = [deckItems[j], deckItems[i]];
+		}
+		currentIndex = 0;
+		renderDeckCard();
+		if (statusEl) {
+			statusEl.textContent = `Shuffled ${deckItems.length} cards. Showing Card 1.`;
+		}
+	});
+
+	function setCardProgress(id, nextState) {
+		if (progress[id] === nextState) {
+			delete progress[id];
+		} else {
+			progress[id] = nextState;
+		}
+		saveProgress();
+		updateMetrics();
+	}
+
+	markMasteredBtn?.addEventListener('click', () => {
+		const item = deckItems[currentIndex];
+		if (!item) return;
+		setCardProgress(item.id, 'mastered');
+		const state = progress[item.id] || 'unreviewed';
+		if (masteryBadgeEl) {
+			masteryBadgeEl.setAttribute('data-state', state);
+			masteryBadgeEl.textContent =
+				state === 'mastered' ? 'Mastered' : state === 'review' ? 'Review Again' : 'Unreviewed';
+		}
+	});
+
+	markReviewBtn?.addEventListener('click', () => {
+		const item = deckItems[currentIndex];
+		if (!item) return;
+		setCardProgress(item.id, 'review');
+		const state = progress[item.id] || 'unreviewed';
+		if (masteryBadgeEl) {
+			masteryBadgeEl.setAttribute('data-state', state);
+			masteryBadgeEl.textContent =
+				state === 'mastered' ? 'Mastered' : state === 'review' ? 'Review Again' : 'Unreviewed';
+		}
+	});
+
+	document.querySelectorAll('.qa-list-actions button').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const id = btn.getAttribute('data-id');
+			const state = btn.getAttribute('data-state');
+			if (id && state) setCardProgress(id, state);
+		});
+	});
+
+	resetProgressBtn?.addEventListener('click', () => {
+		progress = {};
+		saveProgress();
+		updateMetrics();
+		renderDeckCard();
+		if (statusEl) statusEl.textContent = 'Study progress cleared.';
+	});
+
+	document.getElementById('deck-empty-reset')?.addEventListener('click', () => {
+		activeTopic = 'All';
+		activeDifficulty = 'All';
+		applyFilters();
+	});
+
+	// Keyboard shortcuts in Deck View without hijacking interactive controls or search modal
+	document.addEventListener('keydown', (event) => {
+		if (viewMode !== 'deck' || deckItems.length === 0) return;
+		const modalBackdrop = document.getElementById('search-modal-backdrop');
+		if (modalBackdrop && !modalBackdrop.hidden) return;
+
+		const target = event.target;
+		const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+		if (['input', 'textarea', 'select', 'button', 'a', 'summary'].includes(tag)) return;
+
+		if (event.code === 'Space' || event.key === 'Enter') {
+			event.preventDefault();
+			setAnswerOpen(!answerOpen);
+		} else if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			currentIndex = (currentIndex + 1) % deckItems.length;
+			renderDeckCard();
+		} else if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			currentIndex = (currentIndex - 1 + deckItems.length) % deckItems.length;
+			renderDeckCard();
+		}
+	});
+
+	// Honor ?topic= or #question-id on load
+	const params = new URLSearchParams(window.location.search);
+	const initialTopic = params.get('topic');
+	if (initialTopic) {
+		const matched = topicPills.find(
+			(btn) => (btn.getAttribute('data-topic') || '').toLowerCase() === initialTopic.toLowerCase(),
+		);
+		if (matched) activeTopic = matched.getAttribute('data-topic') || 'All';
+	}
+
+	updateMetrics();
+	applyFilters();
+
+	const hashId = window.location.hash.replace(/^#/, '');
+	if (hashId) {
+		const idx = deckItems.findIndex((q) => q.id === hashId);
+		if (idx >= 0) {
+			currentIndex = idx;
+			renderDeckCard();
+			setAnswerOpen(true);
+		}
+	}
+</script>
