@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialIcon from '../../components/SocialIcon.astro';
+import { AUTHOR, SITE, getActiveSocialLinks } from '../../data/site';
+import { ALL_RESOURCES, getCategoryCount } from '../../utils/content';
+
+const posts = await getCollection('blog');
+const socialLinks = getActiveSocialLinks();
+
+const featuredLinks = [
+	{
+		title: 'All Free Study Notes Hub',
+		desc: 'Search & download Selenium, Playwright, Core Java, REST API, and Manual QA PDFs.',
+		badge: `${ALL_RESOURCES.length} resources`,
+		href: '/notes/',
+		tone: 'accent',
+	},
+	{
+		title: 'Playwright Notes & Cheat Sheets',
+		desc: 'Playwright CLI cheat sheet, MCP setup guide, and interview playbooks.',
+		badge: `${getCategoryCount('Playwright')} PDFs`,
+		href: '/playwright-imp-notes/',
+		tone: 'playwright',
+	},
+	{
+		title: 'Selenium WebDriver Notes',
+		desc: 'Locators, waits, XPath cheat sheets, TestNG frameworks, and Selenium 4 notes.',
+		badge: `${getCategoryCount('Selenium WebDriver')} PDFs`,
+		href: '/selenium-webdriver-imp-notes/',
+		tone: 'selenium',
+	},
+	{
+		title: 'QA Automation Practice Sandbox',
+		desc: 'Live web tables, dropdowns, JS alerts, explicit waits, Shadow DOM, and iframes.',
+		badge: '5 live labs',
+		href: '/practice/',
+		tone: 'manual',
+	},
+	{
+		title: 'Latest Blog Posts',
+		desc: 'Step-by-step Java, Selenium, and TestNG troubleshooting guides.',
+		badge: `${posts.length} guides`,
+		href: '/blog/',
+		tone: 'java',
+	},
+];
+---
+
+<BaseLayout
+	title={`Links & Free QA Resources | ${SITE.name}`}
+	description={`Direct links to ${ALL_RESOURCES.length} free SDET study notes, Playwright & Selenium cheat sheets, the QA Practice Playground, and latest tutorials.`}
+	canonicalPath="/links/"
+>
+	<section class="container links-shell">
+		<header class="links-header">
+			<div class="avatar-mark mono" aria-hidden="true">ST</div>
+			<h1>{SITE.name}</h1>
+			<p class="links-tagline">
+				{AUTHOR.role} · {ALL_RESOURCES.length} Free QA Notes, Guides &amp; Live Practice Labs
+			</p>
+		</header>
+
+		<nav class="links-stack" aria-label="Featured SDET Testing links">
+			{
+				featuredLinks.map((item) => (
+					<a href={item.href} class="hub-link-card card">
+						<div class="hub-link-main">
+							<span class="hub-link-title">{item.title}</span>
+							<span class="hub-link-desc">{item.desc}</span>
+						</div>
+						<span class="badge mono" data-tone={item.tone === 'accent' ? undefined : item.tone}>
+							{item.badge}
+						</span>
+					</a>
+				))
+			}
+		</nav>
+
+		{
+			socialLinks.length > 0 && (
+				<section class="links-socials" aria-labelledby="links-social-heading">
+					<h2 id="links-social-heading" class="socials-heading">
+						Connect &amp; Follow
+					</h2>
+					<ul class="social-pill-grid">
+						{socialLinks.map((social) => (
+							<li>
+								<a
+									href={social.url}
+									class="social-pill-btn card"
+									target={social.external ? '_blank' : undefined}
+									rel={social.external ? 'noopener noreferrer' : undefined}
+									aria-label={social.ariaLabel}
+								>
+									<SocialIcon id={social.id} size={18} />
+									<span>{social.label}</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+	</section>
+</BaseLayout>
+
+<style>
+	.links-shell {
+		max-width: 640px;
+		padding-block: 2.75rem 2rem;
+	}
+
+	.links-header {
+		text-align: center;
+		margin-bottom: 1.85rem;
+	}
+
+	.avatar-mark {
+		width: 56px;
+		height: 56px;
+		border-radius: 14px;
+		background-color: var(--accent);
+		color: var(--accent-fg);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 800;
+		font-size: 1.2rem;
+		margin-bottom: 0.85rem;
+		border: 2px solid var(--border);
+	}
+
+	.links-header h1 {
+		margin: 0 0 0.45rem;
+		font-size: clamp(1.65rem, 3.5vw, 2.1rem);
+		letter-spacing: -0.02em;
+	}
+
+	.links-tagline {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 0.98rem;
+	}
+
+	.links-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+	}
+
+	.hub-link-card {
+		padding: 1rem 1.15rem;
+		text-decoration: none;
+		color: var(--text);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 64px;
+		border-width: 1.5px;
+		transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+	}
+
+	.hub-link-card:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+		color: var(--text);
+		transform: translateY(-1px);
+	}
+
+	.hub-link-main {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		min-width: 0;
+	}
+
+	.hub-link-title {
+		font-weight: 700;
+		font-size: 1.02rem;
+		color: var(--text);
+	}
+
+	.hub-link-desc {
+		font-size: 0.87rem;
+		color: var(--text-muted);
+		line-height: 1.4;
+	}
+
+	.links-socials {
+		margin-top: 2.25rem;
+	}
+
+	.socials-heading {
+		margin: 0 0 0.85rem;
+		text-align: center;
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: var(--text-muted);
+	}
+
+	.social-pill-grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+		gap: 0.65rem;
+	}
+
+	.social-pill-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.72rem 0.85rem;
+		text-decoration: none;
+		color: var(--text);
+		font-weight: 600;
+		font-size: 0.92rem;
+		border-width: 1.5px;
+		min-height: 48px;
+	}
+
+	.social-pill-btn:hover {
+		border-color: var(--accent);
+		background-color: var(--surface-alt);
+		color: var(--accent);
+	}
+
+	@media (max-width: 480px) {
+		.hub-link-card {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.55rem;
+		}
+	}
+</style>

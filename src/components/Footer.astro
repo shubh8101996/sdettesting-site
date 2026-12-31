@@ -1,3 +1,10 @@
+---
+import SocialIcon from './SocialIcon.astro';
+import { getActiveSocialLinks } from '../data/site';
+
+const socialLinks = getActiveSocialLinks();
+---
+
 <footer class="site-footer">
 	<div class="container footer-grid">
 		<div class="footer-brand">
@@ -6,6 +13,25 @@
 				Practical Selenium, Java, Playwright, and API test automation guides plus free downloadable
 				interview notes and an interactive DOM practice sandbox.
 			</p>
+			{
+				socialLinks.length > 0 && (
+					<ul class="footer-socials" aria-label="Social links">
+						{socialLinks.map((social) => (
+							<li>
+								<a
+									href={social.url}
+									class="footer-social-link"
+									target={social.external ? '_blank' : undefined}
+									rel={social.external ? 'noopener noreferrer' : undefined}
+									aria-label={social.ariaLabel}
+								>
+									<SocialIcon id={social.id} size={17} />
+								</a>
+							</li>
+						))}
+					</ul>
+				)
+			}
 		</div>
 
 		<div class="footer-col">
@@ -15,6 +41,8 @@
 				<li><a href="/blog/">All Articles</a></li>
 				<li><a href="/notes/">All Notes &amp; PDFs</a></li>
 				<li><a href="/practice/">Practice Playground</a></li>
+				<li><a href="/about/">About</a></li>
+				<li><a href="/links/">Quick Links Hub</a></li>
 			</ul>
 		</div>
 
@@ -62,6 +90,34 @@
 		max-width: 42ch;
 		font-size: 0.92rem;
 		color: var(--text-muted);
+	}
+
+	.footer-socials {
+		list-style: none;
+		margin: 1rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.footer-social-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 8px;
+		border: 1.5px solid var(--border-strong);
+		background-color: var(--bg);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.footer-social-link:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+		background-color: var(--surface-alt);
 	}
 
 	.footer-heading {

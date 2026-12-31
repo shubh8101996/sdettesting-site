@@ -10,6 +10,7 @@ const navLinks = [
 	{ label: 'Blog', href: '/blog/' },
 	{ label: 'Notes', href: '/notes/' },
 	{ label: 'Practice', href: '/practice/' },
+	{ label: 'About', href: '/about/' },
 ];
 
 function isActive(href: string, path: string): boolean {
@@ -66,6 +67,32 @@ function isActive(href: string, path: string): boolean {
 		</nav>
 
 		<div class="header-actions">
+			<button
+				type="button"
+				id="header-search-btn"
+				class="icon-btn search-trigger"
+				aria-label="Search site (Ctrl+K)"
+				aria-haspopup="dialog"
+				aria-controls="search-modal"
+			>
+				<svg
+					width="17"
+					height="17"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<circle cx="11" cy="11" r="8" />
+					<path d="m21 21-4.3-4.3" />
+				</svg>
+				<span class="search-btn-label">Search</span>
+				<kbd id="search-kbd" class="kbd-hint mono">Ctrl K</kbd>
+			</button>
+
 			<button
 				type="button"
 				id="theme-toggle"
@@ -261,6 +288,15 @@ function isActive(href: string, path: string): boolean {
 		border-color: var(--accent);
 	}
 
+	.kbd-hint {
+		font-size: 0.72rem;
+		padding: 0.1rem 0.35rem;
+		border-radius: 4px;
+		background-color: var(--surface-alt);
+		border: 1px solid var(--border);
+		color: var(--text-muted);
+	}
+
 	:global([data-theme='light']) .icon-sun {
 		display: none;
 	}
@@ -302,20 +338,33 @@ function isActive(href: string, path: string): boolean {
 		color: var(--accent-soft-fg);
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 760px) {
 		.desktop-nav {
 			display: none;
 		}
 		.mobile-only {
 			display: inline-flex;
 		}
-		.theme-label {
+		.theme-label,
+		.search-btn-label,
+		.kbd-hint {
 			display: none;
 		}
 	}
 </style>
 
 <script>
+	const searchBtn = document.getElementById('header-search-btn');
+	const searchKbd = document.getElementById('search-kbd');
+	if (searchKbd && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)) {
+		searchKbd.textContent = '⌘K';
+		searchBtn?.setAttribute('aria-label', 'Search site (Command+K)');
+	}
+
+	searchBtn?.addEventListener('click', () => {
+		window.dispatchEvent(new CustomEvent('sdet:open-search', { detail: { trigger: searchBtn } }));
+	});
+
 	const themeBtn = document.getElementById('theme-toggle');
 	const root = document.documentElement;
 
@@ -365,7 +414,7 @@ function isActive(href: string, path: string): boolean {
 		link.addEventListener('click', () => setMenuOpen(false));
 	});
 
-	window.matchMedia('(min-width: 721px)').addEventListener('change', (e) => {
+	window.matchMedia('(min-width: 761px)').addEventListener('change', (e) => {
 		if (e.matches) setMenuOpen(false);
 	});
 </script>

@@ -11,6 +11,8 @@ const STATIC_ROUTES = [
 	{ path: '/api-testing-imp-notes/', priority: '0.8' },
 	{ path: '/manual-testing-imp-notes/', priority: '0.8' },
 	{ path: '/practice/', priority: '0.8' },
+	{ path: '/about/', priority: '0.7' },
+	{ path: '/links/', priority: '0.7' },
 ];
 
 export const GET: APIRoute = async ({ site }) => {
